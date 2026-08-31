@@ -66,6 +66,10 @@ vulkansdk*.exe
 /.work/
 /backups/
 /dist/
+/.diagnostics/fallout*/
+/device-logs/fallout*/
+/fo3-*
+/wemu-fo3-*
 /Armor_001_Head_A.bin
 /Armor_001_Head_A.gltf
 __pycache__/
