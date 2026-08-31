@@ -13,7 +13,6 @@ import struct
 import sys
 from pathlib import Path
 
-import oead
 from PIL import Image
 
 
@@ -40,12 +39,19 @@ def main() -> int:
             sources.extend(sorted(source.rglob("*.sbitemico")))
         else:
             sources.append(source)
+    sources = [source.resolve() for source in sources]
+    args.output = args.output.resolve()
     original_directory = Path.cwd()
     os.chdir(args.output)
     try:
         for source in sources:
             compressed = source.read_bytes()
-            bfres = oead.yaz0.decompress(compressed) if compressed[:4] == b"Yaz0" else compressed
+            if compressed[:4] == b"Yaz0":
+                import oead
+
+                bfres = oead.yaz0.decompress(compressed)
+            else:
+                bfres = compressed
             bntx_offset = bfres.find(b"BNTX")
             if bntx_offset < 0:
                 raise RuntimeError(f"No embedded BNTX found in {source}")

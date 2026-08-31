@@ -5,10 +5,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 add_library(yuzu-android SHARED
+    arkham_companion.cpp
+    arkham_companion.h
     botw_companion.cpp
     botw_companion.h
+    botw_romfs_assets.cpp
+    botw_romfs_assets.h
     mk8d_companion.cpp
     mk8d_companion.h
+    plza_companion.cpp
+    plza_companion.h
     emu_window/emu_window.cpp
     emu_window/emu_window.h
     native.cpp

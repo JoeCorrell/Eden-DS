@@ -90,8 +90,11 @@ extern "C" {
 #include "hid_core/hid_core.h"
 #include "hid_core/hid_types.h"
 #include "input_common/drivers/virtual_amiibo.h"
+#include "jni/arkham_companion.h"
 #include "jni/botw_companion.h"
+#include "jni/botw_romfs_assets.h"
 #include "jni/mk8d_companion.h"
+#include "jni/plza_companion.h"
 #include "jni/native.h"
 #include "video_core/frame_gen/lossless_dll.h"
 #include "video_core/renderer_base.h"
@@ -288,6 +291,7 @@ Core::SystemResultStatus EmulationSession::InitializeEmulation(const std::string
                                                                const std::size_t program_index,
                                                                const bool frontend_initiated) {
     std::scoped_lock lock(m_mutex);
+    DualScreenRomfsAssets::Reset();
 
     // Create the render window.
     m_window = std::make_unique<EmuWindow_Android>(m_native_window, m_vulkan_library);
@@ -346,6 +350,7 @@ Core::SystemResultStatus EmulationSession::InitializeEmulation(const std::string
 
 void EmulationSession::ShutdownEmulation() {
     std::scoped_lock lock(m_mutex);
+    DualScreenRomfsAssets::Reset();
 
     if (m_next_program_index != -1) {
         ChangeProgram(m_next_program_index);
@@ -721,6 +726,57 @@ jboolean Java_org_yuzu_yuzu_1emu_NativeLibrary_performBotwCompanionAction(
                : JNI_FALSE;
 }
 
+jbyteArray Java_org_yuzu_yuzu_1emu_NativeLibrary_getBotwRomfsTexture(
+    JNIEnv* env, jobject instance, jstring path) {
+    if (!path) {
+        return nullptr;
+    }
+    const auto logical_path = Common::Android::GetJString(env, path);
+    const auto png = DualScreenRomfsAssets::LoadAsset(EmulationSession::GetInstance(), logical_path);
+    if (png.empty() || png.size() > static_cast<std::size_t>(std::numeric_limits<jsize>::max())) {
+        return nullptr;
+    }
+    auto result = env->NewByteArray(static_cast<jsize>(png.size()));
+    if (!result) {
+        return nullptr;
+    }
+    env->SetByteArrayRegion(result, 0, static_cast<jsize>(png.size()),
+                            reinterpret_cast<const jbyte*>(png.data()));
+    return result;
+}
+
+jstring Java_org_yuzu_yuzu_1emu_NativeLibrary_getBotwRomfsRevision(
+    JNIEnv* env, jobject instance) {
+    const auto revision = DualScreenRomfsAssets::GetRevision(EmulationSession::GetInstance());
+    return Common::Android::ToJString(env, revision);
+}
+
+jbyteArray Java_org_yuzu_yuzu_1emu_NativeLibrary_getDualScreenRomfsAsset(
+    JNIEnv* env, jobject instance, jstring path) {
+    if (!path) {
+        return nullptr;
+    }
+    const auto logical_path = Common::Android::GetJString(env, path);
+    const auto bytes =
+        DualScreenRomfsAssets::LoadAsset(EmulationSession::GetInstance(), logical_path);
+    if (bytes.empty() || bytes.size() > static_cast<std::size_t>(std::numeric_limits<jsize>::max())) {
+        return nullptr;
+    }
+    auto result = env->NewByteArray(static_cast<jsize>(bytes.size()));
+    if (!result) {
+        return nullptr;
+    }
+    env->SetByteArrayRegion(result, 0, static_cast<jsize>(bytes.size()),
+                            reinterpret_cast<const jbyte*>(bytes.data()));
+    return result;
+}
+
+jstring Java_org_yuzu_yuzu_1emu_NativeLibrary_getDualScreenRomfsRevision(
+    JNIEnv* env, jobject instance) {
+    const auto revision = DualScreenRomfsAssets::GetRevision(EmulationSession::GetInstance());
+    return Common::Android::ToJString(env, revision);
+}
+
 jint Java_org_yuzu_yuzu_1emu_NativeLibrary_fillMk8dCompanionSnapshot(
     JNIEnv* env, jobject instance, jobject output) {
     if (!output) {
@@ -733,6 +789,47 @@ jint Java_org_yuzu_yuzu_1emu_NativeLibrary_fillMk8dCompanionSnapshot(
     }
     return Mk8dCompanion::FillSnapshot(EmulationSession::GetInstance(), address,
                                        static_cast<std::size_t>(capacity));
+}
+
+jint Java_org_yuzu_yuzu_1emu_NativeLibrary_fillArkhamCompanionSnapshot(
+    JNIEnv* env, jobject instance, jobject output) {
+    if (!output) {
+        return -1;
+    }
+    void* address = env->GetDirectBufferAddress(output);
+    const jlong capacity = env->GetDirectBufferCapacity(output);
+    if (!address || capacity <= 0) {
+        return -1;
+    }
+    return ArkhamCompanion::FillSnapshot(EmulationSession::GetInstance(), address,
+                                         static_cast<std::size_t>(capacity));
+}
+
+jint Java_org_yuzu_yuzu_1emu_NativeLibrary_fillPlzaCompanionSnapshot(
+    JNIEnv* env, jobject instance, jobject output) {
+    if (!output) {
+        return -1;
+    }
+    void* address = env->GetDirectBufferAddress(output);
+    const jlong capacity = env->GetDirectBufferCapacity(output);
+    if (!address || capacity <= 0) {
+        return -1;
+    }
+    return PlzaCompanion::FillSnapshot(EmulationSession::GetInstance(), address,
+                                       static_cast<std::size_t>(capacity));
+}
+
+jboolean Java_org_yuzu_yuzu_1emu_NativeLibrary_performPlzaCompanionAction(
+    JNIEnv* env, jobject instance, jint action, jint argument) {
+    return PlzaCompanion::PerformAction(EmulationSession::GetInstance(), action, argument)
+               ? JNI_TRUE
+               : JNI_FALSE;
+}
+
+jint Java_org_yuzu_yuzu_1emu_NativeLibrary_performPlzaCompanionItemAction(
+    JNIEnv* env, jobject instance, jint operation, jint item_id, jint party_target) {
+    return static_cast<jint>(PlzaCompanion::PerformItemAction(
+        EmulationSession::GetInstance(), operation, item_id, party_target));
 }
 
 jboolean Java_org_yuzu_yuzu_1emu_NativeLibrary_activateMk8dItemSlot(

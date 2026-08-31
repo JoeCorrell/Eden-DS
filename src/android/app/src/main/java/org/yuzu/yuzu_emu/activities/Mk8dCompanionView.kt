@@ -19,8 +19,13 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.util.LruCache
+import java.io.File
+import java.io.FileOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ScheduledExecutorService
@@ -49,6 +54,7 @@ internal class Mk8dCompanionView(context: Context) : View(context) {
         private const val COIN_ITEM_ID = 15
         private const val THEME_PREFERENCES = "mk8d_companion_theme"
         private const val DARK_MODE_KEY = "dark_mode"
+        private const val MAX_RUNTIME_ASSET_BYTES = 8 * 1024 * 1024
         private const val LEFT_WIDTH = 402f
         private const val ROW_TOP = 12f
         private const val ROW_HEIGHT = 88f
@@ -201,12 +207,18 @@ internal class Mk8dCompanionView(context: Context) : View(context) {
         context.getSharedPreferences(THEME_PREFERENCES, Context.MODE_PRIVATE)
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
     private var poller: ScheduledExecutorService? = null
+    private var assetExecutor: ExecutorService? = null
+    private var assetGeneration = 0
+    @Volatile private var assetRevision: String? = null
     private var background: Bitmap? = null
     private var darkMode = themePreferences.getBoolean(DARK_MODE_KEY, false)
     private val bitmapCache = object : LruCache<String, Bitmap>(20 * 1024) {
         override fun sizeOf(key: String, value: Bitmap): Int = max(1, value.byteCount / 1024)
     }
     private val missingAssets = mutableSetOf<String>()
+    private val runtimeAssetRequests = ConcurrentHashMap.newKeySet<String>()
+    private val runtimeAssetMissing = ConcurrentHashMap.newKeySet<String>()
+    private val runtimeBytes = ConcurrentHashMap<String, ByteArray>()
     private val racerPortraitBounds = Array(RACER_COUNT) { row ->
         val top = ROW_TOP + row * ROW_HEIGHT
         RectF(70f, top + 5f, 144f, top + ROW_HEIGHT - 10f)
@@ -355,6 +367,23 @@ internal class Mk8dCompanionView(context: Context) : View(context) {
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         if (poller != null) return
+        assetGeneration++
+        assetRevision = null
+        runtimeAssetRequests.clear()
+        runtimeAssetMissing.clear()
+        runtimeBytes.clear()
+        assetExecutor = Executors.newSingleThreadExecutor { runnable ->
+            Thread(
+                {
+                    Process.setThreadPriority(Process.THREAD_PRIORITY_LOWEST)
+                    runnable.run()
+                },
+                "MK8D-RomFS-Assets"
+            ).apply {
+                isDaemon = true
+                priority = Thread.MIN_PRIORITY
+            }
+        }
         poller = Executors.newSingleThreadScheduledExecutor { runnable ->
             Thread(
                 {
@@ -389,6 +418,12 @@ internal class Mk8dCompanionView(context: Context) : View(context) {
         rejectedSlot = -1
         poller?.shutdownNow()
         poller = null
+        assetGeneration++
+        assetExecutor?.shutdownNow()
+        assetExecutor = null
+        runtimeAssetRequests.clear()
+        runtimeAssetMissing.clear()
+        runtimeBytes.clear()
         super.onDetachedFromWindow()
     }
 
@@ -493,13 +528,12 @@ internal class Mk8dCompanionView(context: Context) : View(context) {
                 if (lapFlagBitmap == null) lapFlagBitmap = nextLapFlag
             }
         }
-        if (slotRollingMask != 0) {
-            for (item in ITEM_NAMES.indices) prefetchItem(item)
-        }
         for (i in 0 until playerCount) {
             val nextDriver = driverId[i]
             val nextVariant = driverVariant[i]
-            if (loadedDriverId[i] != nextDriver || loadedDriverVariant[i] != nextVariant) {
+            if (loadedDriverId[i] != nextDriver || loadedDriverVariant[i] != nextVariant ||
+                driverPortraits[i] == null
+            ) {
                 val nextPortrait = driverAssetPath(nextDriver, nextVariant)?.let(::loadBitmap)
                 synchronized(frameLock) {
                     if (driverId[i] == nextDriver && driverVariant[i] == nextVariant) {
@@ -513,7 +547,9 @@ internal class Mk8dCompanionView(context: Context) : View(context) {
             prefetchItem(item1[i])
         }
         val nextCourseId = courseId
-        if (lastCourseBitmapId != nextCourseId || lastMapCameraId != nextCourseId) {
+        if (lastCourseBitmapId != nextCourseId || lastMapCameraId != nextCourseId ||
+            courseBitmap == null || mapCamera == null
+        ) {
             val internal = courseInternal(nextCourseId)
 
             val nextBitmap = internal?.let { loadBitmap("mk8d/maps/$it.png") }
@@ -924,10 +960,14 @@ internal class Mk8dCompanionView(context: Context) : View(context) {
             canvas.drawCircle(bounds.centerX(), bounds.centerY(), min(bounds.width(), bounds.height()) * .42f, paint)
             return
         }
-        val bitmap = itemBitmaps.getOrNull(item)
+        val runtimePath = "mk8d/items/item_$item.png"
+        val bitmap = itemBitmaps.getOrNull(item) ?: bitmapCache.get(runtimePath)
         if (bitmap != null) {
             canvas.drawBitmap(bitmap, null, bounds, paint)
             return
+        }
+        if (item in ITEM_NAMES.indices) {
+            requestRuntimeAsset(runtimePath)
         }
         paint.color = itemColor(item)
         canvas.drawCircle(bounds.centerX(), bounds.centerY(), min(bounds.width(), bounds.height()) * .46f, paint)
@@ -1080,6 +1120,7 @@ internal class Mk8dCompanionView(context: Context) : View(context) {
     }
 
     private fun loadBitmap(path: String): Bitmap? {
+        requestRuntimeAsset(path)
         bitmapCache.get(path)?.let { return it }
         synchronized(missingAssets) {
             if (path in missingAssets) return null
@@ -1098,20 +1139,121 @@ internal class Mk8dCompanionView(context: Context) : View(context) {
     }
 
     private fun loadMapCamera(internal: String): MapCamera? {
+        val path = "mk8d/maps/$internal.mapcamera"
+        requestRuntimeAsset(path)
+        runtimeBytes[path]?.let { return decodeMapCamera(it) }
         return try {
-            val bytes = context.assets.open("mk8d/maps/$internal.mapcamera").use { it.readBytes() }
-            if (bytes.size < 45) return null
-            val data = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
-            val position = Vec3(data.float, data.float, data.float)
-            val lookAt = Vec3(data.float, data.float, data.float)
-            val up = Vec3(data.float, data.float, data.float)
-            val mapWidth = data.float
-            val mapHeight = data.float
-            if (!mapWidth.isFinite() || !mapHeight.isFinite() || mapWidth <= 0f || mapHeight <= 0f) null
-            else MapCamera.create(position, lookAt, up, mapWidth, mapHeight)
+            val bytes = context.assets.open(path).use { it.readBytes() }
+            decodeMapCamera(bytes)
         } catch (_: Exception) {
             null
         }
+    }
+
+    private fun decodeMapCamera(bytes: ByteArray): MapCamera? {
+        if (bytes.size < 45) return null
+        val data = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+        val position = Vec3(data.float, data.float, data.float)
+        val lookAt = Vec3(data.float, data.float, data.float)
+        val up = Vec3(data.float, data.float, data.float)
+        val mapWidth = data.float
+        val mapHeight = data.float
+        return if (!mapWidth.isFinite() || !mapHeight.isFinite() || mapWidth <= 0f || mapHeight <= 0f) {
+            null
+        } else {
+            MapCamera.create(position, lookAt, up, mapWidth, mapHeight)
+        }
+    }
+
+    private fun requestRuntimeAsset(path: String) {
+        if (!path.startsWith("mk8d/") || !isAttachedToWindow ||
+            path in runtimeAssetMissing || !runtimeAssetRequests.add(path)
+        ) {
+            return
+        }
+        val executor = assetExecutor ?: run {
+            runtimeAssetRequests.remove(path)
+            return
+        }
+        val generation = assetGeneration
+        try {
+            executor.execute {
+                val bytes = loadRuntimeAsset(path)
+                if (generation != assetGeneration || !isAttachedToWindow) {
+                    runtimeAssetRequests.remove(path)
+                    return@execute
+                }
+                if (bytes == null) {
+                    runtimeAssetMissing += path
+                } else if (path.endsWith(".png")) {
+                    val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                    if (bitmap == null) {
+                        runtimeAssetMissing += path
+                    } else {
+                        bitmapCache.put(path, bitmap)
+                        synchronized(missingAssets) { missingAssets.remove(path) }
+                    }
+                } else {
+                    runtimeBytes[path] = bytes
+                }
+                runtimeAssetRequests.remove(path)
+                try {
+                    poller?.execute {
+                        if (status == 4) prefetchLiveAssets()
+                        postInvalidate()
+                    }
+                } catch (_: RejectedExecutionException) {
+                }
+            }
+        } catch (_: RejectedExecutionException) {
+            runtimeAssetRequests.remove(path)
+        }
+    }
+
+    private fun loadRuntimeAsset(path: String): ByteArray? {
+        val cacheFile = runtimeAssetCacheFile(path)
+        if (cacheFile?.isFile == true &&
+            cacheFile.length() in 1..MAX_RUNTIME_ASSET_BYTES.toLong()
+        ) {
+            runCatching { cacheFile.readBytes() }.getOrNull()?.let { return it }
+        }
+        val bytes = try {
+            NativeLibrary.getDualScreenRomfsAsset(path)
+        } catch (_: Throwable) {
+            null
+        } ?: return null
+        if (bytes.isEmpty() || bytes.size > MAX_RUNTIME_ASSET_BYTES) return null
+        if (cacheFile != null) {
+            try {
+                val parent = cacheFile.parentFile
+                if (parent != null) {
+                    parent.mkdirs()
+                    val temporary = File(parent, "${cacheFile.name}.tmp")
+                    FileOutputStream(temporary).use { output -> output.write(bytes) }
+                    if (!temporary.renameTo(cacheFile)) temporary.delete()
+                }
+            } catch (_: Exception) {
+            }
+        }
+        return bytes
+    }
+
+    private fun runtimeAssetCacheFile(path: String): File? {
+        var revision = assetRevision
+        if (revision == null) {
+            revision = try {
+                NativeLibrary.getDualScreenRomfsRevision()
+            } catch (_: Throwable) {
+                ""
+            }.ifBlank { "base" }.replace(Regex("[^A-Za-z0-9_.-]"), "_")
+            assetRevision = revision
+        }
+        val digest = MessageDigest.getInstance("SHA-256").digest(path.toByteArray(Charsets.UTF_8))
+        val name = buildString(digest.size * 2 + 6) {
+            digest.forEach { byte -> append("%02x".format(byte.toInt() and 0xFF)) }
+            append(if (path.endsWith(".png")) ".png" else ".bin")
+        }
+        return File(context.cacheDir, "mk8d-romfs-assets/v1-$revision/$name")
     }
 
     private fun driverAssetPath(id: Int, variant: Int): String? {

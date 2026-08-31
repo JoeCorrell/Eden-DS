@@ -17,6 +17,7 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import org.yuzu.yuzu_emu.BuildConfig
 import org.yuzu.yuzu_emu.NativeLibrary
+import org.yuzu.yuzu_emu.utils.Log
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -62,11 +63,17 @@ private class DualScreenCompanionHost(context: android.content.Context) : FrameL
     private companion object {
         private const val BOTW_TITLE_ID = 0x01007EF00011E000L
         private const val MK8D_TITLE_ID = 0x0100152000022000L
+        private const val ARKHAM_ASYLUM_TITLE_ID = 0x0100E870163CA000L
+        private const val PLZA_TITLE_ID = 0x0100F43008C44000L
         private const val ROUTE_INTERVAL_MS = 500L
+        private const val TRANSIENT_TITLE_MISS_SAMPLES = 6
+        private const val WAITING_ROUTE_ID = 0L
     }
 
     private val handler = Handler(Looper.getMainLooper())
     private var routedTitleId = Long.MIN_VALUE
+    private var pendingTitleId = Long.MIN_VALUE
+    private var pendingTitleSamples = 0
     private val routeRunnable = object : Runnable {
         override fun run() {
 
@@ -76,7 +83,7 @@ private class DualScreenCompanionHost(context: android.content.Context) : FrameL
                 if (NativeLibrary.isRunning()) NativeLibrary.playTimeManagerGetCurrentTitleId()
                 else 0L
             }.getOrDefault(0L)
-            if (titleId != routedTitleId) route(titleId)
+            acceptTitleSample(titleId)
             handler.postDelayed(this, ROUTE_INTERVAL_MS)
         }
     }
@@ -97,8 +104,47 @@ private class DualScreenCompanionHost(context: android.content.Context) : FrameL
         super.onDetachedFromWindow()
     }
 
+    private fun acceptTitleSample(sampledTitleId: Long) {
+        val targetTitleId = normalizeRoute(sampledTitleId)
+        if (targetTitleId == routedTitleId) {
+            pendingTitleId = Long.MIN_VALUE
+            pendingTitleSamples = 0
+            return
+        }
+
+        val leavingActiveGameForWaiting = isGameRoute(routedTitleId) &&
+            targetTitleId == WAITING_ROUTE_ID
+        if (!leavingActiveGameForWaiting) {
+            route(targetTitleId)
+            return
+        }
+
+        if (pendingTitleId != targetTitleId) {
+            pendingTitleId = targetTitleId
+            pendingTitleSamples = 1
+        } else {
+            pendingTitleSamples++
+        }
+        if (pendingTitleSamples >= TRANSIENT_TITLE_MISS_SAMPLES) {
+            route(targetTitleId)
+        }
+    }
+
+    private fun normalizeRoute(titleId: Long): Long = when (titleId) {
+        BOTW_TITLE_ID, MK8D_TITLE_ID, ARKHAM_ASYLUM_TITLE_ID, PLZA_TITLE_ID -> titleId
+        else -> WAITING_ROUTE_ID
+    }
+
+    private fun isGameRoute(titleId: Long): Boolean =
+        titleId == BOTW_TITLE_ID || titleId == MK8D_TITLE_ID ||
+            titleId == ARKHAM_ASYLUM_TITLE_ID || titleId == PLZA_TITLE_ID
+
     private fun route(titleId: Long) {
+        if (titleId == routedTitleId) return
+        Log.info("[DualScreen] Companion route changed to %016X".format(titleId))
         routedTitleId = titleId
+        pendingTitleId = Long.MIN_VALUE
+        pendingTitleSamples = 0
         removeAllViews()
         val content = when (titleId) {
             BOTW_TITLE_ID -> if (BuildConfig.BOTW_DUALSCREEN_ENABLED) {
@@ -107,6 +153,8 @@ private class DualScreenCompanionHost(context: android.content.Context) : FrameL
                 WaitingForGameView(context)
             }
             MK8D_TITLE_ID -> Mk8dCompanionView(context)
+            ARKHAM_ASYLUM_TITLE_ID -> ArkhamCompanionView(context)
+            PLZA_TITLE_ID -> PlzaCompanionView(context)
             else -> WaitingForGameView(context)
         }
         addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -139,9 +187,14 @@ private class BotwDualScreenCompanionLayout(context: android.content.Context) : 
     }
 
     private val playerView = BotwPlayerRenderView(context)
-    private val companionView = BotwCompanionView(context) { appearance, visible ->
-        playerView.setAppearance(appearance, visible)
-    }
+    private val companionView = BotwCompanionView(
+        context,
+        onPlayerAppearanceChanged = { appearance, visible ->
+            playerView.setAppearance(appearance, visible)
+        },
+        onPlayerItemAction = playerView::playItemAction,
+        onPlayerHeldItemCountChanged = playerView::syncHeldItemCount
+    )
 
     init {
         setBackgroundColor(Color.BLACK)

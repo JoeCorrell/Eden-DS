@@ -1275,6 +1275,9 @@ void KProcess::LoadModule(KernelCore& kernel, CodeSet code_set, KProcessAddress 
     ReprotectSegment(code_set.CodeSegment(), Svc::MemoryPermission::ReadExecute);
     ReprotectSegment(code_set.RODataSegment(), Svc::MemoryPermission::Read);
     ReprotectSegment(code_set.DataSegment(), Svc::MemoryPermission::ReadWrite);
+    if (code_set.InjectedCodeSegment().size != 0) {
+        ReprotectSegment(code_set.InjectedCodeSegment(), Svc::MemoryPermission::ReadExecute);
+    }
 
 #ifdef HAS_NCE
     const auto& patch = code_set.PatchSegment();
@@ -1295,6 +1298,13 @@ void KProcess::LoadModule(KernelCore& kernel, CodeSet code_set, KProcessAddress 
         if (post_patch.size != 0) {
             ReprotectSegment(code_set.PostPatchSegment(), Svc::MemoryPermission::None);
         }
+    }
+    if (this->IsApplication() && Settings::IsNceEnabled() &&
+        code_set.InjectedCodeSegment().size != 0) {
+        const auto& injected = code_set.InjectedCodeSegment();
+        kernel.System().DeviceMemory().buffer.Protect(
+            GetInteger(base_addr + injected.addr), injected.size,
+            Common::MemoryPermission::Read | Common::MemoryPermission::Execute);
     }
 #endif
 }

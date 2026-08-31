@@ -84,6 +84,22 @@ def pull_range(
         )
 
 
+def read_local_range(source: Path, offset: int, size: int, destination: Path) -> None:
+    with source.open("rb") as input_file, destination.open("wb") as output_file:
+        input_file.seek(offset)
+        remaining = size
+        while remaining:
+            block = input_file.read(min(remaining, 8 * 1024 * 1024))
+            if not block:
+                break
+            output_file.write(block)
+            remaining -= len(block)
+    if destination.stat().st_size != size:
+        raise RuntimeError(
+            f"Local NSP range was short: expected {size}, got {destination.stat().st_size}"
+        )
+
+
 def parse_pfs0(data: bytes) -> tuple[int, list[PfsFile]]:
     if data[:4] != b"PFS0":
         raise RuntimeError("The NSP does not begin with a PFS0 header")
@@ -188,9 +204,11 @@ def parse_romfs_files(
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--adb", type=Path, required=True)
-    parser.add_argument("--device", required=True)
-    parser.add_argument("--nsp", required=True)
+    parser.add_argument("--adb", type=Path)
+    parser.add_argument("--device")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--nsp", help="NSP path on an ADB-connected device")
+    source.add_argument("--local-nsp", type=Path, help="NSP already copied to this computer")
     parser.add_argument("--prod-keys", type=Path, required=True)
     parser.add_argument("--title-keys", type=Path, required=True)
     parser.add_argument("--cache", type=Path, required=True)
@@ -201,10 +219,19 @@ def main() -> int:
     parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args()
 
+    if args.nsp and (args.adb is None or not args.device):
+        parser.error("--nsp requires --adb and --device")
+
+    def fetch_range(offset: int, size: int, destination: Path) -> None:
+        if args.local_nsp is not None:
+            read_local_range(args.local_nsp, offset, size, destination)
+        else:
+            pull_range(args.adb, args.device, args.nsp, offset, size, destination)
+
     args.cache.mkdir(parents=True, exist_ok=True)
     pfs_header_path = args.cache / "nsp_pfs_header.bin"
     if not pfs_header_path.exists():
-        pull_range(args.adb, args.device, args.nsp, 0, 0x10000, pfs_header_path)
+        fetch_range(0, 0x10000, pfs_header_path)
     pfs_data_offset, pfs_files = parse_pfs0(pfs_header_path.read_bytes())
     if args.nca_name:
         candidates = [entry for entry in pfs_files if entry.name == args.nca_name]
@@ -220,22 +247,39 @@ def main() -> int:
 
     nca_header_path = args.cache / f"{nca.name}.header.bin"
     if not nca_header_path.exists():
-        pull_range(args.adb, args.device, args.nsp, nca_nsp_offset, 0xC00, nca_header_path)
+        fetch_range(nca_nsp_offset, 0xC00, nca_header_path)
     encrypted_nca_header = nca_header_path.read_bytes()
     production = read_keys(args.prod_keys)
-    titles = read_keys(args.title_keys)
     nca_header = decrypt_xts(encrypted_nca_header, bytes.fromhex(production["header_key"]))
     if nca_header[0x200:0x204] != b"NCA3":
         raise RuntimeError("NCA header decryption failed")
+    titles = read_keys(args.title_keys)
+    rights_id = nca_header[0x230:0x240].hex()
+    if rights_id != "0" * 32 and rights_id not in titles:
+        ticket_entry = next(
+            (entry for entry in pfs_files if entry.name.endswith(".tik")), None
+        )
+        if ticket_entry is None:
+            raise RuntimeError("The NSP has no ticket for its missing title key")
+        ticket_path = args.cache / ticket_entry.name
+        if not ticket_path.exists():
+            fetch_range(
+                pfs_data_offset + ticket_entry.offset,
+                ticket_entry.size,
+                ticket_path,
+            )
+        ticket = ticket_path.read_bytes()
+        if len(ticket) < 0x2B0:
+            raise RuntimeError("The NSP ticket is truncated")
+        if ticket[0x2A0:0x2B0].hex() != rights_id:
+            raise RuntimeError("The NSP ticket rights ID does not match the program NCA")
+        titles[rights_id] = ticket[0x180:0x190].hex()
     key = content_key(nca_header, production, titles)
     level_offset, level_size, section_ctr = find_romfs_level(nca_header)
 
     romfs_header_path = args.cache / f"{nca.name}.romfs_header.enc"
     if not romfs_header_path.exists():
-        pull_range(
-            args.adb, args.device, args.nsp,
-            nca_nsp_offset + level_offset, 0x1000, romfs_header_path,
-        )
+        fetch_range(nca_nsp_offset + level_offset, 0x1000, romfs_header_path)
     romfs_header_plain = decrypt_ctr(
         romfs_header_path.read_bytes(), key, section_ctr, level_offset
     )
@@ -257,8 +301,7 @@ def main() -> int:
     metadata_path = args.cache / f"{nca.name}.romfs_metadata.enc"
     metadata_size = aligned_metadata_end - aligned_metadata_start
     if not metadata_path.exists():
-        pull_range(
-            args.adb, args.device, args.nsp,
+        fetch_range(
             nca_nsp_offset + level_offset + aligned_metadata_start,
             metadata_size, metadata_path,
         )
@@ -303,10 +346,7 @@ def main() -> int:
             size = group_end - group_start
             if not args.quiet:
                 print(f"Pulling {len(group_entries)} files in one {size:,}-byte range")
-            pull_range(
-                args.adb, args.device, args.nsp,
-                nca_nsp_offset + group_start, size, encrypted_path,
-            )
+            fetch_range(nca_nsp_offset + group_start, size, encrypted_path)
             decrypted = decrypt_ctr(
                 encrypted_path.read_bytes(), key, section_ctr, group_start
             )

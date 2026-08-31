@@ -7,6 +7,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -32,6 +33,7 @@ import com.google.android.filament.gltfio.FilamentAsset
 import com.google.android.filament.gltfio.Gltfio
 import com.google.android.filament.gltfio.ResourceLoader
 import com.google.android.filament.gltfio.UbershaderProvider
+import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.ExecutorService
@@ -79,6 +81,18 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
 
     private data class IndexedAsset(val file: String, val attachment: AttachmentSpec?)
 
+    private data class PreviewAnimationFrame(
+        val timeMs: Long,
+        val bones: Map<String, FloatArray>
+    )
+
+    private data class PreviewAnimationClip(
+        val source: String,
+        val durationMs: Long,
+        val holdLastFrame: Boolean,
+        val frames: List<PreviewAnimationFrame>
+    )
+
     private data class Bounds3(
         var minimumX: Float = Float.POSITIVE_INFINITY,
         var minimumY: Float = Float.POSITIVE_INFINITY,
@@ -109,6 +123,9 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
 
     private companion object {
         private const val ASSET_INDEX = "botw/player/index.json"
+        private const val ANIMATION_INDEX = "botw/player/animations.json"
+        private const val PLAYER_CACHE_DIRECTORY = "dualscreen/botw/player"
+        private const val MAX_PLAYER_ASSET_BYTES = 16L * 1024L * 1024L
         private const val SLOT_BASE = "Base"
         private const val SLOT_HEAD = "Head"
         private const val SLOT_CHEST = "Chest"
@@ -211,6 +228,53 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
             emptyMap()
         }
     }
+    private val previewAnimations: Map<String, PreviewAnimationClip> by lazy {
+        try {
+            val root = context.assets.open(ANIMATION_INDEX).bufferedReader().use { reader ->
+                JSONObject(reader.readText()).getJSONObject("clips")
+            }
+            buildMap {
+                root.keys().forEach { clipName ->
+                    val value = root.getJSONObject(clipName)
+                    val source = value.getString("source")
+                    val framesJson = value.getJSONArray("frames")
+                    val frames = List(framesJson.length()) { frameIndex ->
+                        val frameJson = framesJson.getJSONObject(frameIndex)
+                        val bonesJson = frameJson.getJSONObject("bones")
+                        val bones = buildMap {
+                            bonesJson.keys().forEach { boneName ->
+                                val matrixJson = bonesJson.getJSONArray(boneName)
+                                require(matrixJson.length() == 16) {
+                                    "$source bone $boneName must have 16 matrix values"
+                                }
+                                put(
+                                    boneName,
+                                    FloatArray(16) { component ->
+                                        matrixJson.getDouble(component).toFloat()
+                                    }
+                                )
+                            }
+                        }
+                        PreviewAnimationFrame(frameJson.getLong("timeMs"), bones)
+                    }
+                    if (frames.isNotEmpty()) {
+                        put(
+                            clipName,
+                            PreviewAnimationClip(
+                                source = source,
+                                durationMs = value.getLong("durationMs"),
+                                holdLastFrame = value.getBoolean("holdLastFrame"),
+                                frames = frames
+                            )
+                        )
+                    }
+                }
+            }
+        } catch (exception: Exception) {
+            Log.error("[BOTW Companion] Player animation data failed: ${exception.message}")
+            emptyMap()
+        }
+    }
     private val missingActors = mutableSetOf<String>()
     private val desiredActors = mutableMapOf<String, String?>()
     private val requestedActors = mutableMapOf<String, String?>()
@@ -220,6 +284,18 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
     private var appearance: BotwPlayerAppearance? = null
     private var cachedAppearance: BotwPlayerAppearance? = null
     private var shouldBeVisible = false
+    private val previewBoneEntities = mutableMapOf<String, MutableMap<String, Int>>()
+    private val restBoneTransforms = mutableMapOf<Int, FloatArray>()
+    private var activePreviewClip: PreviewAnimationClip? = null
+    private var activePreviewFrameIndex = -1
+    private var activePreviewStartedAt = 0L
+    private var previewAnimationGeneration = 0
+    private var displayedPreviewFrame: PreviewAnimationFrame? = null
+    private var heldItemActor: String? = null
+    private var heldItemBitmap: Bitmap? = null
+    private var heldItemEating = false
+    private var holdStateGraceUntil = 0L
+    private var lastReportedHeldItemCount = -1
     private var yawRadians = 0f
     private var lastTouchX = 0f
     private var portraitDragged = false
@@ -234,9 +310,13 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
     private var releasing = false
     private var released = false
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val previewAnimationTick = object : Runnable {
+        override fun run() {
+            advancePreviewAnimation()
+        }
+    }
     private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { isFilterBitmap = false }
     private var frameBitmap: Bitmap? = null
-    private var pixelScratch: IntArray? = null
     private var readbackBuffer: ByteBuffer? = null
     private var renderRequests = 0
     private var frameAttempts = 0
@@ -288,6 +368,7 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
         appearance = renderAppearance
         shouldBeVisible = visible
         if (!visible || indexedAssets.isEmpty()) {
+            cancelPreviewAction(clearHeldItem = true)
             alpha = 0f
             visibility = INVISIBLE
             bodyReady = false
@@ -316,6 +397,176 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
 
         cachedAppearance = null
         beginAppearanceRender(renderAppearance)
+    }
+
+    fun playItemAction(actorName: String, itemIcon: Bitmap?, eating: Boolean) {
+        check(Looper.myLooper() == Looper.getMainLooper())
+        if (!shouldBeVisible) {
+            itemIcon?.takeUnless(Bitmap::isRecycled)?.recycle()
+            return
+        }
+        mainHandler.removeCallbacks(previewAnimationTick)
+        previewAnimationGeneration++
+        resetPreviewPose()
+        heldItemBitmap?.takeUnless(Bitmap::isRecycled)?.recycle()
+        heldItemBitmap = itemIcon
+        heldItemActor = actorName
+        heldItemEating = eating
+        holdStateGraceUntil = if (eating) 0L else SystemClock.uptimeMillis() + 2_000L
+        activePreviewClip = previewAnimations[if (eating) "Eat" else "Hold"]
+        activePreviewFrameIndex = -1
+        activePreviewStartedAt = 0L
+        displayedPreviewFrame = null
+        cachedAppearance = null
+        invalidate()
+        val clip = activePreviewClip
+        if (clip == null) {
+            Log.error("[BOTW Companion] Missing ${if (eating) "Eat" else "Hold"} animation")
+            return
+        }
+        Log.info(
+            "[BOTW Companion] Preview ${if (eating) "Eat" else "Hold"} $actorName " +
+                "using game animation ${clip.source}"
+        )
+        val current = appearance ?: return
+        if (engine == null) {
+            beginAppearanceRender(current)
+        }
+        if (bodyReady) {
+            startPreviewAnimation()
+        }
+    }
+
+    fun syncHeldItemCount(count: Int) {
+        check(Looper.myLooper() == Looper.getMainLooper())
+        if (count != lastReportedHeldItemCount) {
+            lastReportedHeldItemCount = count
+            Log.info("[BOTW Companion] Game reports $count held pouch items")
+        }
+        if (count != 0 || heldItemEating || heldItemActor == null ||
+            SystemClock.uptimeMillis() < holdStateGraceUntil
+        ) {
+            return
+        }
+        mainHandler.removeCallbacks(previewAnimationTick)
+        previewAnimationGeneration++
+        activePreviewClip = null
+        activePreviewStartedAt = 0L
+        resetPreviewPose()
+        clearHeldItem()
+        cachedAppearance = null
+        val current = appearance
+        if (engine == null && current != null && shouldBeVisible) {
+            beginAppearanceRender(current)
+        } else {
+            requestRenderFrame("hold-released")
+        }
+        Log.info("[BOTW Companion] Preview hold cleared after game drop")
+    }
+
+    private fun startPreviewAnimation() {
+        if (activePreviewClip == null || activePreviewStartedAt != 0L || !bodyReady) return
+        activePreviewStartedAt = SystemClock.uptimeMillis()
+        mainHandler.post(previewAnimationTick)
+    }
+
+    private fun advancePreviewAnimation() {
+        val clip = activePreviewClip ?: return
+        if (!bodyReady || engine == null) return
+        if (activePreviewStartedAt == 0L) activePreviewStartedAt = SystemClock.uptimeMillis()
+        val elapsed = SystemClock.uptimeMillis() - activePreviewStartedAt
+        val nextIndex = clip.frames.indexOfLast { frame -> frame.timeMs <= elapsed }
+            .coerceAtLeast(0)
+        if (nextIndex != activePreviewFrameIndex) {
+            activePreviewFrameIndex = nextIndex
+            applyPreviewFrame(clip.frames[nextIndex])
+        }
+        if (nextIndex + 1 < clip.frames.size) {
+            val delay = (clip.frames[nextIndex + 1].timeMs - elapsed).coerceAtLeast(1L)
+            mainHandler.postDelayed(previewAnimationTick, delay)
+        } else if (clip.holdLastFrame) {
+            activePreviewClip = null
+            activePreviewStartedAt = 0L
+            Log.info("[BOTW Companion] Preview hold pose retained for $heldItemActor")
+        } else {
+            val generation = previewAnimationGeneration
+            mainHandler.postDelayed(
+                {
+                    if (activePreviewClip === clip &&
+                        previewAnimationGeneration == generation
+                    ) {
+                        resetPreviewPose()
+                        clearHeldItem()
+                        activePreviewClip = null
+                        activePreviewStartedAt = 0L
+                        cachedAppearance = null
+                        requestRenderFrame("${clip.source}-complete")
+                    }
+                },
+                250L
+            )
+        }
+    }
+
+    private fun applyPreviewFrame(frame: PreviewAnimationFrame) {
+        val nextEngine = engine ?: return
+        val transforms = nextEngine.transformManager
+        loadedSlots.forEach { (slot, loaded) ->
+            if (slot !in bodySlots) return@forEach
+            val entities = previewBoneEntities.getOrPut(slot) { mutableMapOf() }
+            frame.bones.forEach { (boneName, matrix) ->
+                val entity = entities.getOrPut(boneName) {
+                    loaded.asset.getFirstEntityByName(boneName)
+                }
+                if (entity != 0 && transforms.hasComponent(entity)) {
+                    val instance = transforms.getInstance(entity)
+                    restBoneTransforms.getOrPut(entity) {
+                        transforms.getTransform(instance, FloatArray(16))
+                    }
+                    transforms.setTransform(instance, matrix)
+                }
+            }
+            loaded.asset.instance.animator.updateBoneMatrices()
+        }
+        displayedPreviewFrame = frame
+        cachedAppearance = null
+        requestRenderFrame("preview-animation")
+    }
+
+    private fun resetPreviewPose() {
+        val nextEngine = engine
+        if (nextEngine != null) {
+            val transforms = nextEngine.transformManager
+            restBoneTransforms.forEach { (entity, matrix) ->
+                if (transforms.hasComponent(entity)) {
+                    transforms.setTransform(transforms.getInstance(entity), matrix)
+                }
+            }
+            loadedSlots.values.forEach { loaded ->
+                loaded.asset.instance.animator.updateBoneMatrices()
+            }
+        }
+        restBoneTransforms.clear()
+        displayedPreviewFrame = null
+        activePreviewFrameIndex = -1
+    }
+
+    private fun clearHeldItem() {
+        heldItemBitmap?.takeUnless(Bitmap::isRecycled)?.recycle()
+        heldItemBitmap = null
+        heldItemActor = null
+        heldItemEating = false
+        holdStateGraceUntil = 0L
+        invalidate()
+    }
+
+    private fun cancelPreviewAction(clearHeldItem: Boolean) {
+        mainHandler.removeCallbacks(previewAnimationTick)
+        previewAnimationGeneration++
+        activePreviewClip = null
+        activePreviewStartedAt = 0L
+        resetPreviewPose()
+        if (clearHeldItem) clearHeldItem()
     }
 
     private fun beginAppearanceRender(next: BotwPlayerAppearance) {
@@ -368,7 +619,7 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
 
 
 
-            nextCamera.setExposure(10f, 1f / 125f, 100f)
+            nextCamera.setExposure(9.8f, 1f / 125f, 100f)
 
 
             nextCamera.lookAt(0.0, 0.92, 4.0, 0.0, 0.92, 0.0, 0.0, 1.0, 0.0)
@@ -381,7 +632,7 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
             val key = entities.create()
             LightManager.Builder(LightManager.Type.DIRECTIONAL)
                 .color(1.0f, 0.98f, 0.94f)
-                .intensity(60_000f)
+                .intensity(62_000f)
                 .direction(-0.32f, -0.48f, -0.82f)
                 .castShadows(false)
                 .build(nextEngine, key)
@@ -389,7 +640,7 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
             lightEntities = intArrayOf(key)
             val fill = entities.create()
             LightManager.Builder(LightManager.Type.DIRECTIONAL)
-                .color(0.72f, 0.84f, 1.0f)
+                .color(0.74f, 0.85f, 1.0f)
                 .intensity(34_000f)
                 .direction(0.58f, -0.12f, -0.81f)
                 .castShadows(false)
@@ -403,9 +654,9 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
             val ambient = IndirectLight.Builder()
                 .irradiance(
                     1,
-                    floatArrayOf(0.78f, 0.84f, 0.92f)
+                    floatArrayOf(0.80f, 0.85f, 0.92f)
                 )
-                .intensity(28_000f)
+                .intensity(29_000f)
                 .build(nextEngine)
             nextScene.indirectLight = ambient
             indirectLight = ambient
@@ -522,7 +773,6 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
             filamentView?.viewport = Viewport(0, 0, width, height)
             frameBitmap?.let { bitmap -> if (!bitmap.isRecycled) bitmap.recycle() }
             frameBitmap = null
-            pixelScratch = null
             colorTexture = nextColor
             depthTexture = nextDepth
             renderTarget = nextTarget
@@ -587,6 +837,24 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
         frameBitmap?.let { bitmap ->
             if (!bitmap.isRecycled) canvas.drawBitmap(bitmap, 0f, 0f, bitmapPaint)
         }
+        heldItemBitmap?.let { bitmap ->
+            if (!bitmap.isRecycled) {
+                val size = min(width, height) * 0.18f
+                val centerX = width * 0.50f
+                val centerY = height * 0.39f
+                canvas.drawBitmap(
+                    bitmap,
+                    null,
+                    RectF(
+                        centerX - size * 0.5f,
+                        centerY - size * 0.5f,
+                        centerX + size * 0.5f,
+                        centerY + size * 0.5f
+                    ),
+                    bitmapPaint
+                )
+            }
+        }
     }
 
     private fun requestSlot(slot: String, requestedActor: String?) {
@@ -601,19 +869,26 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
             return
         }
 
-        val candidates = buildList {
-            add(requestedActor)
-            defaultActors[slot]?.takeIf { it != requestedActor }?.let(::add)
-        }
         pendingSlots.add(slot)
         ioExecutor?.execute {
-            val loaded = candidates.firstNotNullOfOrNull { actor ->
-                val file = indexedAssets[actor]?.file ?: return@firstNotNullOfOrNull null
+            val file = indexedAssets[requestedActor]?.file
+            val source = context.getExternalFilesDir(null)?.let { root ->
+                file?.let { File(root, "$PLAYER_CACHE_DIRECTORY/$it") }
+            }
+            val loaded = if (
+                source != null && source.isFile && source.length() in 1..MAX_PLAYER_ASSET_BYTES
+            ) {
                 try {
-                    AssetBytes(actor, context.assets.open("botw/player/$file").use { it.readBytes() })
-                } catch (_: Exception) {
+                    AssetBytes(requestedActor, source.readBytes())
+                } catch (exception: Exception) {
+                    Log.warning(
+                        "[BOTW Companion] Player model $requestedActor could not be read: " +
+                            exception.message
+                    )
                     null
                 }
+            } else {
+                null
             }
             post {
                 if (released || releasing || requestGenerations[slot] != generation) return@post
@@ -693,6 +968,8 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
 
     private fun removeSlot(slot: String) {
         val loaded = loadedSlots.remove(slot) ?: return
+        previewBoneEntities.remove(slot)
+        loaded.asset.entities.forEach(restBoneTransforms::remove)
         scene?.removeEntities(loaded.asset.entities)
         assetLoader?.destroyAsset(loaded.asset)
     }
@@ -705,8 +982,10 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
 
 
         if (ready && pendingSlots.isEmpty()) {
+            displayedPreviewFrame?.let(::applyPreviewFrame)
             fitCameraToLoadedAssets()
             requestRenderFrame("readiness")
+            startPreviewAnimation()
         }
         if (ready && !bodyReady) {
             val actors = bodySlots.joinToString { slot ->
@@ -985,40 +1264,20 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
         activeReadbackId = 0
         readbackPending = false
         readbacksCompleted++
-        var stableSnapshot = false
         if (!released && !releasing && generation == targetGeneration &&
             width == viewportWidth && height == viewportHeight
         ) {
             try {
-
-
-                val pixels = pixelScratch?.takeIf { it.size == width * height }
-                    ?: IntArray(width * height).also { pixelScratch = it }
-                for (destinationY in 0 until height) {
-                    val sourceY = destinationY
-                    var source = sourceY * width * 4
-                    var destination = destinationY * width
-                    repeat(width) {
-                        val red = buffer.get(source).toInt() and 0xFF
-                        val green = buffer.get(source + 1).toInt() and 0xFF
-                        val blue = buffer.get(source + 2).toInt() and 0xFF
-                        val alpha = buffer.get(source + 3).toInt() and 0xFF
-                        pixels[destination] =
-                            (alpha shl 24) or (red shl 16) or (green shl 8) or blue
-                        source += 4
-                        destination++
-                    }
-                }
                 val bitmap = frameBitmap?.takeIf {
                     it.width == width && it.height == height && !it.isRecycled
                 } ?: Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-                bitmap.setPixels(pixels, 0, width, 0, 0, width, height)
+                buffer.rewind()
+                bitmap.copyPixelsFromBuffer(buffer)
                 frameBitmap = bitmap
                 if (!renderDirty && pendingSlots.isEmpty() && renderedAppearance != null &&
                     renderedAppearance == appearance && renderedYaw == yawRadians
                 ) {
                     cachedAppearance = renderedAppearance
-                    stableSnapshot = true
                 }
                 invalidate()
             } catch (exception: Exception) {
@@ -1035,9 +1294,6 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
             scheduleRenderFrame()
         } else {
             frameRetryBudget = 0
-        }
-        if (stableSnapshot && !renderDirty && pendingSlots.isEmpty()) {
-            scheduleRendererRetirement()
         }
         logPipelineDiagnostics("readback-complete", force = true)
         readbackStartedAt = 0L
@@ -1056,25 +1312,6 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
             READBACK_TIMEOUT_MS
         )
     }
-
-
-
-
-
-
-    private fun scheduleRendererRetirement() {
-        val bitmap = frameBitmap ?: return
-        mainHandler.post {
-            if (!released && !releasing && engine != null && frameBitmap === bitmap &&
-                cachedAppearance == appearance && !readbackPending && !renderDirty &&
-                !framePending && pendingSlots.isEmpty()
-            ) {
-                releaseRenderer(keepBitmap = true, terminal = false)
-                Log.info("[BOTW Companion] Player snapshot cached; Filament renderer retired")
-            }
-        }
-    }
-
     override fun doFrame(frameTimeNanos: Long) {
         framePending = false
         frameAttempts++
@@ -1257,6 +1494,7 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
     }
 
     override fun onDetachedFromWindow() {
+        cancelPreviewAction(clearHeldItem = true)
         releaseRenderer(keepBitmap = false, terminal = true)
         super.onDetachedFromWindow()
     }
@@ -1279,6 +1517,8 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
                 requestGenerations[slot] = (requestGenerations[slot] ?: 0) + 1
             }
             pendingSlots.clear()
+            previewBoneEntities.clear()
+            restBoneTransforms.clear()
             ioExecutor?.shutdownNow()
             ioExecutor = null
             if (!keepBitmap) {
@@ -1288,7 +1528,6 @@ internal class BotwPlayerRenderView(context: Context) : android.view.View(contex
                 frameBitmap = null
                 cachedAppearance = null
             }
-            pixelScratch = null
             readbackBuffer = null
 
 

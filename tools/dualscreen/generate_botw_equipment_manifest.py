@@ -73,34 +73,31 @@ def actor_entry(path: Path) -> tuple[str, dict[str, object], tuple[str, str]]:
     if not folder or not unit:
         raise ValueError("empty model folder or unit name")
 
-    general = read_aamp(pack, "GeneralParamList")
-    holders = []
-    for name, parameters in general.objects.items():
-        if (
-            "PlayerHoldTransOffset" in parameters.params
-            and "PlayerHoldRotOffset" in parameters.params
-        ):
-            holders.append((str(name), parameters))
-    if len(holders) != 1:
-        raise ValueError(f"expected one PlayerHold transform, found {len(holders)}")
-    _, holder = holders[0]
-    translation = vector_parameter(holder.params["PlayerHoldTransOffset"].v)
-    rotation = vector_parameter(holder.params["PlayerHoldRotOffset"].v)
-
-    entry: dict[str, object] = {
-        "file": f"{unit}.glb",
-        "attachment": {
+    entry: dict[str, object] = {"file": f"{unit}.glb"}
+    if not actor.startswith("Armor_"):
+        general = read_aamp(pack, "GeneralParamList")
+        holders = []
+        for name, parameters in general.objects.items():
+            if (
+                "PlayerHoldTransOffset" in parameters.params
+                and "PlayerHoldRotOffset" in parameters.params
+            ):
+                holders.append((str(name), parameters))
+        if len(holders) != 1:
+            raise ValueError(f"expected one PlayerHold transform, found {len(holders)}")
+        _, holder = holders[0]
+        entry["attachment"] = {
             "bone": attachment_bone(actor),
-            "translation": translation,
-            "rotationDegrees": rotation,
-        },
-    }
+            "translation": vector_parameter(holder.params["PlayerHoldTransOffset"].v),
+            "rotationDegrees": vector_parameter(holder.params["PlayerHoldRotOffset"].v),
+        }
     return actor, entry, (folder, unit)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--actor-pack-root", type=Path, required=True)
+    parser.add_argument("--include-armor", action="store_true")
     parser.add_argument(
         "--item-text-table",
         type=Path,
@@ -117,9 +114,10 @@ def main() -> int:
     actors: dict[str, dict[str, object]] = {}
     models: dict[str, dict[str, object]] = {}
     errors: dict[str, str] = {}
-    for path in sorted(pack_directory.glob("Weapon_*.sbactorpack")):
+    prefixes = SUPPORTED_PREFIXES + (("Armor_",) if args.include_armor else ())
+    for path in sorted(pack_directory.glob("*.sbactorpack")):
         actor = path.name.removesuffix(".sbactorpack")
-        if not actor.startswith(SUPPORTED_PREFIXES):
+        if not actor.startswith(prefixes):
             continue
         if pouch_actors is not None and actor not in pouch_actors:
             continue

@@ -4,32 +4,74 @@
     "Armor_Default_Head": "Armor_Default_Head.glb",
     "Armor_Default_Upper": "Armor_Default_Upper.glb",
     "Armor_Default_Lower": "Armor_Default_Lower.glb",
-    "Armor_001_Head": "Armor_001_Head_A.glb",
+    "Armor_001_Head": {
+      "file": "Armor_001_Head_A.glb"
+    },
     "Armor_001_Head_A": "Armor_001_Head_A.glb",
     "Armor_001_Head_B": "Armor_001_Head_B.glb",
-    "Armor_001_Upper": "Armor_001_Upper.glb",
-    "Armor_001_Lower": "Armor_001_Lower.glb",
-    "Armor_006_Head": "Armor_006_Head.glb",
-    "Armor_006_Upper": "Armor_006_Upper.glb",
-    "Armor_006_Lower": "Armor_006_Lower.glb",
-    "Armor_009_Head": "Armor_009_Head.glb",
-    "Armor_009_Upper": "Armor_009_Upper.glb",
-    "Armor_009_Lower": "Armor_009_Lower.glb",
-    "Armor_011_Head": "Armor_030_Head.glb",
-    "Armor_011_Upper": "Armor_030_Upper.glb",
-    "Armor_011_Lower": "Armor_030_Lower.glb",
-    "Armor_020_Head": "Armor_020_Head.glb",
-    "Armor_020_Upper": "Armor_020_Upper.glb",
-    "Armor_020_Lower": "Armor_020_Lower.glb",
-    "Armor_095_Head": "Armor_020_Head.glb",
-    "Armor_095_Upper": "Armor_020_Upper.glb",
-    "Armor_095_Lower": "Armor_020_Lower.glb",
+    "Armor_001_Upper": {
+      "file": "Armor_001_Upper.glb"
+    },
+    "Armor_001_Lower": {
+      "file": "Armor_001_Lower.glb"
+    },
+    "Armor_006_Head": {
+      "file": "Armor_006_Head.glb"
+    },
+    "Armor_006_Upper": {
+      "file": "Armor_006_Upper.glb"
+    },
+    "Armor_006_Lower": {
+      "file": "Armor_006_Lower.glb"
+    },
+    "Armor_009_Head": {
+      "file": "Armor_009_Head.glb"
+    },
+    "Armor_009_Upper": {
+      "file": "Armor_009_Upper.glb"
+    },
+    "Armor_009_Lower": {
+      "file": "Armor_009_Lower.glb"
+    },
+    "Armor_011_Head": {
+      "file": "Armor_030_Head.glb"
+    },
+    "Armor_011_Upper": {
+      "file": "Armor_030_Upper.glb"
+    },
+    "Armor_011_Lower": {
+      "file": "Armor_030_Lower.glb"
+    },
+    "Armor_020_Head": {
+      "file": "Armor_020_Head.glb"
+    },
+    "Armor_020_Upper": {
+      "file": "Armor_020_Upper.glb"
+    },
+    "Armor_020_Lower": {
+      "file": "Armor_020_Lower.glb"
+    },
+    "Armor_095_Head": {
+      "file": "Armor_020_Head.glb"
+    },
+    "Armor_095_Upper": {
+      "file": "Armor_020_Upper.glb"
+    },
+    "Armor_095_Lower": {
+      "file": "Armor_020_Lower.glb"
+    },
     "Armor_030_Head": "Armor_030_Head.glb",
     "Armor_030_Upper": "Armor_030_Upper.glb",
     "Armor_030_Lower": "Armor_030_Lower.glb",
-    "Armor_053_Head": "Armor_053_Head.glb",
-    "Armor_053_Upper": "Armor_053_Upper.glb",
-    "Armor_053_Lower": "Armor_053_Lower.glb",
+    "Armor_053_Head": {
+      "file": "Armor_053_Head.glb"
+    },
+    "Armor_053_Upper": {
+      "file": "Armor_053_Upper.glb"
+    },
+    "Armor_053_Lower": {
+      "file": "Armor_053_Lower.glb"
+    },
     "Armor_179_Head": "Armor_179_Head.glb",
     "Armor_179_Upper": "Armor_179_Upper.glb",
     "Armor_179_Lower": "Armor_179_Lower.glb",
@@ -3008,6 +3050,993 @@
           8.5
         ]
       }
+    },
+    "Armor_002_Head": {
+      "file": "Armor_001_Head_A.glb"
+    },
+    "Armor_002_Lower": {
+      "file": "Armor_001_Lower.glb"
+    },
+    "Armor_002_Upper": {
+      "file": "Armor_001_Upper.glb"
+    },
+    "Armor_003_Head": {
+      "file": "Armor_001_Head_A.glb"
+    },
+    "Armor_003_Lower": {
+      "file": "Armor_001_Lower.glb"
+    },
+    "Armor_003_Upper": {
+      "file": "Armor_001_Upper.glb"
+    },
+    "Armor_004_Head": {
+      "file": "Armor_001_Head_A.glb"
+    },
+    "Armor_004_Lower": {
+      "file": "Armor_001_Lower.glb"
+    },
+    "Armor_004_Upper": {
+      "file": "Armor_001_Upper.glb"
+    },
+    "Armor_005_Head": {
+      "file": "Armor_005_Head.glb"
+    },
+    "Armor_005_Lower": {
+      "file": "Armor_005_Lower.glb"
+    },
+    "Armor_005_Upper": {
+      "file": "Armor_005_Upper.glb"
+    },
+    "Armor_007_Head": {
+      "file": "Armor_006_Head.glb"
+    },
+    "Armor_007_Lower": {
+      "file": "Armor_006_Lower.glb"
+    },
+    "Armor_007_Upper": {
+      "file": "Armor_006_Upper.glb"
+    },
+    "Armor_008_Head": {
+      "file": "Armor_008_Head.glb"
+    },
+    "Armor_008_Lower": {
+      "file": "Armor_008_Lower.glb"
+    },
+    "Armor_008_Upper": {
+      "file": "Armor_008_Upper.glb"
+    },
+    "Armor_012_Head": {
+      "file": "Armor_012_Head_A.glb"
+    },
+    "Armor_012_Lower": {
+      "file": "Armor_012_Lower.glb"
+    },
+    "Armor_012_Upper": {
+      "file": "Armor_012_Upper.glb"
+    },
+    "Armor_014_Head": {
+      "file": "Armor_014_Head.glb"
+    },
+    "Armor_014_Lower": {
+      "file": "Armor_014_Lower.glb"
+    },
+    "Armor_014_Upper": {
+      "file": "Armor_014_Upper.glb"
+    },
+    "Armor_015_Head": {
+      "file": "Armor_001_Head_A.glb"
+    },
+    "Armor_015_Lower": {
+      "file": "Armor_001_Lower.glb"
+    },
+    "Armor_015_Upper": {
+      "file": "Armor_001_Upper.glb"
+    },
+    "Armor_017_Head": {
+      "file": "Armor_017_Head.glb"
+    },
+    "Armor_017_Lower": {
+      "file": "Armor_017_Lower.glb"
+    },
+    "Armor_017_Upper": {
+      "file": "Armor_017_Upper.glb"
+    },
+    "Armor_021_Head": {
+      "file": "Armor_021_Head.glb"
+    },
+    "Armor_021_Lower": {
+      "file": "Armor_021_Lower.glb"
+    },
+    "Armor_021_Upper": {
+      "file": "Armor_021_Upper.glb"
+    },
+    "Armor_022_Head": {
+      "file": "Armor_022_Head_A.glb"
+    },
+    "Armor_024_Head": {
+      "file": "Armor_024_Head.glb"
+    },
+    "Armor_025_Head": {
+      "file": "Armor_025_Head.glb"
+    },
+    "Armor_026_Head": {
+      "file": "Armor_026_Head.glb"
+    },
+    "Armor_027_Head": {
+      "file": "Armor_027_Head.glb"
+    },
+    "Armor_028_Head": {
+      "file": "Armor_028_Head.glb"
+    },
+    "Armor_029_Head": {
+      "file": "Armor_029_Head.glb"
+    },
+    "Armor_035_Head": {
+      "file": "Armor_005_Head.glb"
+    },
+    "Armor_035_Lower": {
+      "file": "Armor_005_Lower.glb"
+    },
+    "Armor_035_Upper": {
+      "file": "Armor_005_Upper.glb"
+    },
+    "Armor_036_Head": {
+      "file": "Armor_009_Head.glb"
+    },
+    "Armor_036_Lower": {
+      "file": "Armor_009_Lower.glb"
+    },
+    "Armor_036_Upper": {
+      "file": "Armor_009_Upper.glb"
+    },
+    "Armor_037_Head": {
+      "file": "Armor_030_Head.glb"
+    },
+    "Armor_037_Lower": {
+      "file": "Armor_030_Lower.glb"
+    },
+    "Armor_037_Upper": {
+      "file": "Armor_030_Upper.glb"
+    },
+    "Armor_039_Head": {
+      "file": "Armor_005_Head.glb"
+    },
+    "Armor_039_Lower": {
+      "file": "Armor_005_Lower.glb"
+    },
+    "Armor_039_Upper": {
+      "file": "Armor_005_Upper.glb"
+    },
+    "Armor_040_Head": {
+      "file": "Armor_008_Head.glb"
+    },
+    "Armor_040_Lower": {
+      "file": "Armor_008_Lower.glb"
+    },
+    "Armor_040_Upper": {
+      "file": "Armor_008_Upper.glb"
+    },
+    "Armor_042_Head": {
+      "file": "Armor_012_Head_A.glb"
+    },
+    "Armor_042_Lower": {
+      "file": "Armor_012_Lower.glb"
+    },
+    "Armor_042_Upper": {
+      "file": "Armor_012_Upper.glb"
+    },
+    "Armor_043_Lower": {
+      "file": "Armor_043_Lower.glb"
+    },
+    "Armor_043_Upper": {
+      "file": "Armor_043_Upper.glb"
+    },
+    "Armor_044_Upper": {
+      "file": "Armor_044_Upper.glb"
+    },
+    "Armor_045_Head": {
+      "file": "Armor_045_Head.glb"
+    },
+    "Armor_046_Head": {
+      "file": "Armor_046_Head.glb"
+    },
+    "Armor_046_Lower": {
+      "file": "Armor_046_Lower.glb"
+    },
+    "Armor_046_Upper": {
+      "file": "Armor_046_Upper.glb"
+    },
+    "Armor_048_Head": {
+      "file": "Armor_048_Head.glb"
+    },
+    "Armor_048_Lower": {
+      "file": "Armor_048_Lower.glb"
+    },
+    "Armor_048_Upper": {
+      "file": "Armor_048_Upper.glb"
+    },
+    "Armor_049_Lower": {
+      "file": "Armor_049_Lower.glb"
+    },
+    "Armor_055_Head": {
+      "file": "Armor_055_Head.glb"
+    },
+    "Armor_056_Head": {
+      "file": "Armor_056_Head.glb"
+    },
+    "Armor_060_Head": {
+      "file": "Armor_005_Head.glb"
+    },
+    "Armor_060_Lower": {
+      "file": "Armor_005_Lower.glb"
+    },
+    "Armor_060_Upper": {
+      "file": "Armor_005_Upper.glb"
+    },
+    "Armor_061_Head": {
+      "file": "Armor_005_Head.glb"
+    },
+    "Armor_061_Lower": {
+      "file": "Armor_005_Lower.glb"
+    },
+    "Armor_061_Upper": {
+      "file": "Armor_005_Upper.glb"
+    },
+    "Armor_062_Head": {
+      "file": "Armor_006_Head.glb"
+    },
+    "Armor_062_Lower": {
+      "file": "Armor_006_Lower.glb"
+    },
+    "Armor_062_Upper": {
+      "file": "Armor_006_Upper.glb"
+    },
+    "Armor_063_Head": {
+      "file": "Armor_006_Head.glb"
+    },
+    "Armor_063_Lower": {
+      "file": "Armor_006_Lower.glb"
+    },
+    "Armor_063_Upper": {
+      "file": "Armor_006_Upper.glb"
+    },
+    "Armor_064_Head": {
+      "file": "Armor_006_Head.glb"
+    },
+    "Armor_064_Lower": {
+      "file": "Armor_006_Lower.glb"
+    },
+    "Armor_064_Upper": {
+      "file": "Armor_006_Upper.glb"
+    },
+    "Armor_065_Head": {
+      "file": "Armor_008_Head.glb"
+    },
+    "Armor_065_Lower": {
+      "file": "Armor_008_Lower.glb"
+    },
+    "Armor_065_Upper": {
+      "file": "Armor_008_Upper.glb"
+    },
+    "Armor_066_Head": {
+      "file": "Armor_008_Head.glb"
+    },
+    "Armor_066_Lower": {
+      "file": "Armor_008_Lower.glb"
+    },
+    "Armor_066_Upper": {
+      "file": "Armor_008_Upper.glb"
+    },
+    "Armor_067_Head": {
+      "file": "Armor_008_Head.glb"
+    },
+    "Armor_067_Lower": {
+      "file": "Armor_008_Lower.glb"
+    },
+    "Armor_067_Upper": {
+      "file": "Armor_008_Upper.glb"
+    },
+    "Armor_071_Head": {
+      "file": "Armor_009_Head.glb"
+    },
+    "Armor_071_Lower": {
+      "file": "Armor_009_Lower.glb"
+    },
+    "Armor_071_Upper": {
+      "file": "Armor_009_Upper.glb"
+    },
+    "Armor_072_Head": {
+      "file": "Armor_009_Head.glb"
+    },
+    "Armor_072_Lower": {
+      "file": "Armor_009_Lower.glb"
+    },
+    "Armor_072_Upper": {
+      "file": "Armor_009_Upper.glb"
+    },
+    "Armor_073_Head": {
+      "file": "Armor_009_Head.glb"
+    },
+    "Armor_073_Lower": {
+      "file": "Armor_009_Lower.glb"
+    },
+    "Armor_073_Upper": {
+      "file": "Armor_009_Upper.glb"
+    },
+    "Armor_074_Head": {
+      "file": "Armor_030_Head.glb"
+    },
+    "Armor_074_Lower": {
+      "file": "Armor_030_Lower.glb"
+    },
+    "Armor_074_Upper": {
+      "file": "Armor_030_Upper.glb"
+    },
+    "Armor_075_Head": {
+      "file": "Armor_030_Head.glb"
+    },
+    "Armor_075_Lower": {
+      "file": "Armor_030_Lower.glb"
+    },
+    "Armor_075_Upper": {
+      "file": "Armor_030_Upper.glb"
+    },
+    "Armor_076_Head": {
+      "file": "Armor_030_Head.glb"
+    },
+    "Armor_076_Lower": {
+      "file": "Armor_030_Lower.glb"
+    },
+    "Armor_076_Upper": {
+      "file": "Armor_030_Upper.glb"
+    },
+    "Armor_077_Head": {
+      "file": "Armor_012_Head_A.glb"
+    },
+    "Armor_077_Lower": {
+      "file": "Armor_012_Lower.glb"
+    },
+    "Armor_077_Upper": {
+      "file": "Armor_012_Upper.glb"
+    },
+    "Armor_078_Head": {
+      "file": "Armor_012_Head_A.glb"
+    },
+    "Armor_078_Lower": {
+      "file": "Armor_012_Lower.glb"
+    },
+    "Armor_078_Upper": {
+      "file": "Armor_012_Upper.glb"
+    },
+    "Armor_079_Head": {
+      "file": "Armor_012_Head_A.glb"
+    },
+    "Armor_079_Lower": {
+      "file": "Armor_012_Lower.glb"
+    },
+    "Armor_079_Upper": {
+      "file": "Armor_012_Upper.glb"
+    },
+    "Armor_083_Head": {
+      "file": "Armor_014_Head.glb"
+    },
+    "Armor_083_Lower": {
+      "file": "Armor_014_Lower.glb"
+    },
+    "Armor_083_Upper": {
+      "file": "Armor_014_Upper.glb"
+    },
+    "Armor_084_Head": {
+      "file": "Armor_014_Head.glb"
+    },
+    "Armor_084_Lower": {
+      "file": "Armor_014_Lower.glb"
+    },
+    "Armor_084_Upper": {
+      "file": "Armor_014_Upper.glb"
+    },
+    "Armor_085_Head": {
+      "file": "Armor_014_Head.glb"
+    },
+    "Armor_085_Lower": {
+      "file": "Armor_014_Lower.glb"
+    },
+    "Armor_085_Upper": {
+      "file": "Armor_014_Upper.glb"
+    },
+    "Armor_086_Head": {
+      "file": "Armor_014_Head.glb"
+    },
+    "Armor_086_Lower": {
+      "file": "Armor_014_Lower.glb"
+    },
+    "Armor_086_Upper": {
+      "file": "Armor_014_Upper.glb"
+    },
+    "Armor_087_Head": {
+      "file": "Armor_017_Head.glb"
+    },
+    "Armor_087_Lower": {
+      "file": "Armor_017_Lower.glb"
+    },
+    "Armor_087_Upper": {
+      "file": "Armor_017_Upper.glb"
+    },
+    "Armor_088_Head": {
+      "file": "Armor_017_Head.glb"
+    },
+    "Armor_088_Lower": {
+      "file": "Armor_017_Lower.glb"
+    },
+    "Armor_088_Upper": {
+      "file": "Armor_017_Upper.glb"
+    },
+    "Armor_089_Head": {
+      "file": "Armor_017_Head.glb"
+    },
+    "Armor_089_Lower": {
+      "file": "Armor_017_Lower.glb"
+    },
+    "Armor_089_Upper": {
+      "file": "Armor_017_Upper.glb"
+    },
+    "Armor_090_Head": {
+      "file": "Armor_017_Head.glb"
+    },
+    "Armor_090_Lower": {
+      "file": "Armor_017_Lower.glb"
+    },
+    "Armor_090_Upper": {
+      "file": "Armor_017_Upper.glb"
+    },
+    "Armor_096_Head": {
+      "file": "Armor_020_Head.glb"
+    },
+    "Armor_096_Lower": {
+      "file": "Armor_020_Lower.glb"
+    },
+    "Armor_096_Upper": {
+      "file": "Armor_020_Upper.glb"
+    },
+    "Armor_097_Head": {
+      "file": "Armor_020_Head.glb"
+    },
+    "Armor_097_Lower": {
+      "file": "Armor_020_Lower.glb"
+    },
+    "Armor_097_Upper": {
+      "file": "Armor_020_Upper.glb"
+    },
+    "Armor_098_Head": {
+      "file": "Armor_020_Head.glb"
+    },
+    "Armor_098_Lower": {
+      "file": "Armor_020_Lower.glb"
+    },
+    "Armor_098_Upper": {
+      "file": "Armor_020_Upper.glb"
+    },
+    "Armor_099_Head": {
+      "file": "Armor_021_Head.glb"
+    },
+    "Armor_099_Lower": {
+      "file": "Armor_021_Lower.glb"
+    },
+    "Armor_099_Upper": {
+      "file": "Armor_021_Upper.glb"
+    },
+    "Armor_100_Head": {
+      "file": "Armor_021_Head.glb"
+    },
+    "Armor_100_Lower": {
+      "file": "Armor_021_Lower.glb"
+    },
+    "Armor_100_Upper": {
+      "file": "Armor_021_Upper.glb"
+    },
+    "Armor_101_Head": {
+      "file": "Armor_021_Head.glb"
+    },
+    "Armor_101_Lower": {
+      "file": "Armor_021_Lower.glb"
+    },
+    "Armor_101_Upper": {
+      "file": "Armor_021_Upper.glb"
+    },
+    "Armor_102_Head": {
+      "file": "Armor_021_Head.glb"
+    },
+    "Armor_102_Lower": {
+      "file": "Armor_021_Lower.glb"
+    },
+    "Armor_102_Upper": {
+      "file": "Armor_021_Upper.glb"
+    },
+    "Armor_103_Head": {
+      "file": "Armor_046_Head.glb"
+    },
+    "Armor_103_Lower": {
+      "file": "Armor_046_Lower.glb"
+    },
+    "Armor_103_Upper": {
+      "file": "Armor_046_Upper.glb"
+    },
+    "Armor_104_Head": {
+      "file": "Armor_046_Head.glb"
+    },
+    "Armor_104_Lower": {
+      "file": "Armor_046_Lower.glb"
+    },
+    "Armor_104_Upper": {
+      "file": "Armor_046_Upper.glb"
+    },
+    "Armor_105_Head": {
+      "file": "Armor_046_Head.glb"
+    },
+    "Armor_105_Lower": {
+      "file": "Armor_046_Lower.glb"
+    },
+    "Armor_105_Upper": {
+      "file": "Armor_046_Upper.glb"
+    },
+    "Armor_106_Head": {
+      "file": "Armor_046_Head.glb"
+    },
+    "Armor_106_Lower": {
+      "file": "Armor_046_Lower.glb"
+    },
+    "Armor_106_Upper": {
+      "file": "Armor_046_Upper.glb"
+    },
+    "Armor_111_Head": {
+      "file": "Armor_048_Head.glb"
+    },
+    "Armor_111_Lower": {
+      "file": "Armor_048_Lower.glb"
+    },
+    "Armor_111_Upper": {
+      "file": "Armor_048_Upper.glb"
+    },
+    "Armor_112_Head": {
+      "file": "Armor_048_Head.glb"
+    },
+    "Armor_112_Lower": {
+      "file": "Armor_048_Lower.glb"
+    },
+    "Armor_112_Upper": {
+      "file": "Armor_048_Upper.glb"
+    },
+    "Armor_113_Head": {
+      "file": "Armor_048_Head.glb"
+    },
+    "Armor_113_Lower": {
+      "file": "Armor_048_Lower.glb"
+    },
+    "Armor_113_Upper": {
+      "file": "Armor_048_Upper.glb"
+    },
+    "Armor_114_Head": {
+      "file": "Armor_048_Head.glb"
+    },
+    "Armor_114_Lower": {
+      "file": "Armor_048_Lower.glb"
+    },
+    "Armor_114_Upper": {
+      "file": "Armor_048_Upper.glb"
+    },
+    "Armor_115_Head": {
+      "file": "Armor_115_Head.glb"
+    },
+    "Armor_116_Upper": {
+      "file": "Armor_116_Upper.glb"
+    },
+    "Armor_117_Head": {
+      "file": "Armor_024_Head.glb"
+    },
+    "Armor_118_Head": {
+      "file": "Armor_024_Head.glb"
+    },
+    "Armor_119_Head": {
+      "file": "Armor_024_Head.glb"
+    },
+    "Armor_120_Head": {
+      "file": "Armor_024_Head.glb"
+    },
+    "Armor_121_Head": {
+      "file": "Armor_025_Head.glb"
+    },
+    "Armor_122_Head": {
+      "file": "Armor_025_Head.glb"
+    },
+    "Armor_123_Head": {
+      "file": "Armor_025_Head.glb"
+    },
+    "Armor_124_Head": {
+      "file": "Armor_025_Head.glb"
+    },
+    "Armor_125_Head": {
+      "file": "Armor_026_Head.glb"
+    },
+    "Armor_126_Head": {
+      "file": "Armor_026_Head.glb"
+    },
+    "Armor_127_Head": {
+      "file": "Armor_026_Head.glb"
+    },
+    "Armor_128_Head": {
+      "file": "Armor_026_Head.glb"
+    },
+    "Armor_129_Head": {
+      "file": "Armor_027_Head.glb"
+    },
+    "Armor_130_Head": {
+      "file": "Armor_027_Head.glb"
+    },
+    "Armor_131_Head": {
+      "file": "Armor_027_Head.glb"
+    },
+    "Armor_132_Head": {
+      "file": "Armor_027_Head.glb"
+    },
+    "Armor_133_Head": {
+      "file": "Armor_028_Head.glb"
+    },
+    "Armor_134_Head": {
+      "file": "Armor_028_Head.glb"
+    },
+    "Armor_135_Head": {
+      "file": "Armor_028_Head.glb"
+    },
+    "Armor_136_Head": {
+      "file": "Armor_028_Head.glb"
+    },
+    "Armor_137_Head": {
+      "file": "Armor_029_Head.glb"
+    },
+    "Armor_138_Head": {
+      "file": "Armor_029_Head.glb"
+    },
+    "Armor_139_Head": {
+      "file": "Armor_029_Head.glb"
+    },
+    "Armor_140_Head": {
+      "file": "Armor_029_Head.glb"
+    },
+    "Armor_140_Lower": {
+      "file": "Armor_141_Lower.glb"
+    },
+    "Armor_141_Lower": {
+      "file": "Armor_141_Lower.glb"
+    },
+    "Armor_148_Upper": {
+      "file": "Armor_116_Upper.glb"
+    },
+    "Armor_149_Upper": {
+      "file": "Armor_116_Upper.glb"
+    },
+    "Armor_150_Upper": {
+      "file": "Armor_116_Upper.glb"
+    },
+    "Armor_151_Upper": {
+      "file": "Armor_116_Upper.glb"
+    },
+    "Armor_152_Lower": {
+      "file": "Armor_049_Lower.glb"
+    },
+    "Armor_153_Lower": {
+      "file": "Armor_049_Lower.glb"
+    },
+    "Armor_154_Lower": {
+      "file": "Armor_049_Lower.glb"
+    },
+    "Armor_155_Lower": {
+      "file": "Armor_049_Lower.glb"
+    },
+    "Armor_156_Lower": {
+      "file": "Armor_141_Lower.glb"
+    },
+    "Armor_157_Lower": {
+      "file": "Armor_141_Lower.glb"
+    },
+    "Armor_158_Lower": {
+      "file": "Armor_141_Lower.glb"
+    },
+    "Armor_159_Lower": {
+      "file": "Armor_141_Lower.glb"
+    },
+    "Armor_160_Head": {
+      "file": "Armor_160_Head.glb"
+    },
+    "Armor_160_Lower": {
+      "file": "Armor_160_Lower.glb"
+    },
+    "Armor_160_Upper": {
+      "file": "Armor_160_Upper.glb"
+    },
+    "Armor_200_Head": {
+      "file": "Armor_200_Head.glb"
+    },
+    "Armor_200_Lower": {
+      "file": "Armor_200_Lower.glb"
+    },
+    "Armor_200_Upper": {
+      "file": "Armor_200_Upper.glb"
+    },
+    "Armor_201_Head": {
+      "file": "Armor_200_Head.glb"
+    },
+    "Armor_201_Lower": {
+      "file": "Armor_200_Lower.glb"
+    },
+    "Armor_201_Upper": {
+      "file": "Armor_200_Upper.glb"
+    },
+    "Armor_202_Head": {
+      "file": "Armor_200_Head.glb"
+    },
+    "Armor_202_Lower": {
+      "file": "Armor_200_Lower.glb"
+    },
+    "Armor_202_Upper": {
+      "file": "Armor_200_Upper.glb"
+    },
+    "Armor_203_Head": {
+      "file": "Armor_200_Head.glb"
+    },
+    "Armor_203_Lower": {
+      "file": "Armor_200_Lower.glb"
+    },
+    "Armor_203_Upper": {
+      "file": "Armor_200_Upper.glb"
+    },
+    "Armor_204_Head": {
+      "file": "Armor_200_Head.glb"
+    },
+    "Armor_204_Lower": {
+      "file": "Armor_200_Lower.glb"
+    },
+    "Armor_204_Upper": {
+      "file": "Armor_200_Upper.glb"
+    },
+    "Armor_205_Head": {
+      "file": "Armor_205_Head.glb"
+    },
+    "Armor_205_Lower": {
+      "file": "Armor_205_Lower.glb"
+    },
+    "Armor_205_Upper": {
+      "file": "Armor_205_Upper.glb"
+    },
+    "Armor_206_Head": {
+      "file": "Armor_205_Head.glb"
+    },
+    "Armor_206_Lower": {
+      "file": "Armor_205_Lower.glb"
+    },
+    "Armor_206_Upper": {
+      "file": "Armor_205_Upper.glb"
+    },
+    "Armor_207_Head": {
+      "file": "Armor_205_Head.glb"
+    },
+    "Armor_207_Lower": {
+      "file": "Armor_205_Lower.glb"
+    },
+    "Armor_207_Upper": {
+      "file": "Armor_205_Upper.glb"
+    },
+    "Armor_208_Head": {
+      "file": "Armor_205_Head.glb"
+    },
+    "Armor_208_Lower": {
+      "file": "Armor_205_Lower.glb"
+    },
+    "Armor_208_Upper": {
+      "file": "Armor_205_Upper.glb"
+    },
+    "Armor_209_Head": {
+      "file": "Armor_205_Head.glb"
+    },
+    "Armor_209_Lower": {
+      "file": "Armor_205_Lower.glb"
+    },
+    "Armor_209_Upper": {
+      "file": "Armor_205_Upper.glb"
+    },
+    "Armor_210_Head": {
+      "file": "Armor_210_Head.glb"
+    },
+    "Armor_210_Lower": {
+      "file": "Armor_210_Lower.glb"
+    },
+    "Armor_210_Upper": {
+      "file": "Armor_210_Upper.glb"
+    },
+    "Armor_211_Head": {
+      "file": "Armor_210_Head.glb"
+    },
+    "Armor_211_Lower": {
+      "file": "Armor_210_Lower.glb"
+    },
+    "Armor_211_Upper": {
+      "file": "Armor_210_Upper.glb"
+    },
+    "Armor_212_Head": {
+      "file": "Armor_210_Head.glb"
+    },
+    "Armor_212_Lower": {
+      "file": "Armor_210_Lower.glb"
+    },
+    "Armor_212_Upper": {
+      "file": "Armor_210_Upper.glb"
+    },
+    "Armor_213_Head": {
+      "file": "Armor_210_Head.glb"
+    },
+    "Armor_213_Lower": {
+      "file": "Armor_210_Lower.glb"
+    },
+    "Armor_213_Upper": {
+      "file": "Armor_210_Upper.glb"
+    },
+    "Armor_214_Head": {
+      "file": "Armor_210_Head.glb"
+    },
+    "Armor_214_Lower": {
+      "file": "Armor_210_Lower.glb"
+    },
+    "Armor_214_Upper": {
+      "file": "Armor_210_Upper.glb"
+    },
+    "Armor_215_Head": {
+      "file": "Armor_215_Head.glb"
+    },
+    "Armor_215_Lower": {
+      "file": "Armor_215_Lower.glb"
+    },
+    "Armor_215_Upper": {
+      "file": "Armor_215_Upper.glb"
+    },
+    "Armor_216_Head": {
+      "file": "Armor_215_Head.glb"
+    },
+    "Armor_216_Lower": {
+      "file": "Armor_215_Lower.glb"
+    },
+    "Armor_216_Upper": {
+      "file": "Armor_215_Upper.glb"
+    },
+    "Armor_217_Head": {
+      "file": "Armor_215_Head.glb"
+    },
+    "Armor_217_Lower": {
+      "file": "Armor_215_Lower.glb"
+    },
+    "Armor_217_Upper": {
+      "file": "Armor_215_Upper.glb"
+    },
+    "Armor_218_Head": {
+      "file": "Armor_215_Head.glb"
+    },
+    "Armor_218_Lower": {
+      "file": "Armor_215_Lower.glb"
+    },
+    "Armor_218_Upper": {
+      "file": "Armor_215_Upper.glb"
+    },
+    "Armor_219_Head": {
+      "file": "Armor_215_Head.glb"
+    },
+    "Armor_219_Lower": {
+      "file": "Armor_215_Lower.glb"
+    },
+    "Armor_219_Upper": {
+      "file": "Armor_215_Upper.glb"
+    },
+    "Armor_220_Head": {
+      "file": "Armor_220_Head_A.glb"
+    },
+    "Armor_221_Head": {
+      "file": "Armor_220_Head_A.glb"
+    },
+    "Armor_222_Head": {
+      "file": "Armor_220_Head_A.glb"
+    },
+    "Armor_223_Head": {
+      "file": "Armor_220_Head_A.glb"
+    },
+    "Armor_224_Head": {
+      "file": "Armor_220_Head_A.glb"
+    },
+    "Armor_225_Head": {
+      "file": "Armor_225_Head.glb"
+    },
+    "Armor_225_Lower": {
+      "file": "Armor_225_Lower.glb"
+    },
+    "Armor_225_Upper": {
+      "file": "Armor_225_Upper.glb"
+    },
+    "Armor_226_Head": {
+      "file": "Armor_225_Head.glb"
+    },
+    "Armor_226_Lower": {
+      "file": "Armor_225_Lower.glb"
+    },
+    "Armor_226_Upper": {
+      "file": "Armor_225_Upper.glb"
+    },
+    "Armor_227_Head": {
+      "file": "Armor_225_Head.glb"
+    },
+    "Armor_227_Lower": {
+      "file": "Armor_225_Lower.glb"
+    },
+    "Armor_227_Upper": {
+      "file": "Armor_225_Upper.glb"
+    },
+    "Armor_228_Head": {
+      "file": "Armor_225_Head.glb"
+    },
+    "Armor_228_Lower": {
+      "file": "Armor_225_Lower.glb"
+    },
+    "Armor_228_Upper": {
+      "file": "Armor_225_Upper.glb"
+    },
+    "Armor_229_Head": {
+      "file": "Armor_225_Head.glb"
+    },
+    "Armor_229_Lower": {
+      "file": "Armor_225_Lower.glb"
+    },
+    "Armor_229_Upper": {
+      "file": "Armor_225_Upper.glb"
+    },
+    "Armor_230_Head": {
+      "file": "Armor_230_Head.glb"
+    },
+    "Armor_230_Lower": {
+      "file": "Armor_230_Lower.glb"
+    },
+    "Armor_230_Upper": {
+      "file": "Armor_230_Upper.glb"
+    },
+    "Armor_231_Head": {
+      "file": "Armor_230_Head.glb"
+    },
+    "Armor_231_Lower": {
+      "file": "Armor_230_Lower.glb"
+    },
+    "Armor_231_Upper": {
+      "file": "Armor_230_Upper.glb"
+    },
+    "Armor_232_Head": {
+      "file": "Armor_230_Head.glb"
+    },
+    "Armor_232_Lower": {
+      "file": "Armor_230_Lower.glb"
+    },
+    "Armor_232_Upper": {
+      "file": "Armor_230_Upper.glb"
+    },
+    "Armor_233_Head": {
+      "file": "Armor_230_Head.glb"
+    },
+    "Armor_233_Lower": {
+      "file": "Armor_230_Lower.glb"
+    },
+    "Armor_233_Upper": {
+      "file": "Armor_230_Upper.glb"
+    },
+    "Armor_234_Head": {
+      "file": "Armor_230_Head.glb"
+    },
+    "Armor_234_Lower": {
+      "file": "Armor_230_Lower.glb"
+    },
+    "Armor_234_Upper": {
+      "file": "Armor_230_Upper.glb"
     }
   }
 }

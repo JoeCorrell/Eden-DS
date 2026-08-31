@@ -47,7 +47,12 @@ def main() -> int:
         print(f"String not found: {args.text}")
         return 1
 
-    segments = [struct.unpack_from("<IIII", image, 0x10 + index * 0x10) for index in range(3)]
+    is_nso = image[:4] == b"NSO0"
+    segments = (
+        [struct.unpack_from("<IIII", image, 0x10 + index * 0x10) for index in range(3)]
+        if is_nso
+        else [(0, 0, len(image), 0)]
+    )
 
     def file_to_virtual(offset: int) -> int:
         for file_offset, location, size, _ in segments:

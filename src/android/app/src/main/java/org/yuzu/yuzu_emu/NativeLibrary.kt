@@ -172,11 +172,27 @@ object NativeLibrary {
 
     external fun performBotwCompanionAction(action: Int, argument: Long): Boolean
 
+    external fun getBotwRomfsTexture(path: String): ByteArray?
+
+    external fun getBotwRomfsRevision(): String
+
+    external fun getDualScreenRomfsAsset(path: String): ByteArray?
+
+    external fun getDualScreenRomfsRevision(): String
+
 
     external fun fillMk8dCompanionSnapshot(output: ByteBuffer): Int
 
 
     external fun activateMk8dItemSlot(slot: Int): Boolean
+
+    external fun fillArkhamCompanionSnapshot(output: ByteBuffer): Int
+
+    external fun fillPlzaCompanionSnapshot(output: ByteBuffer): Int
+
+    external fun performPlzaCompanionAction(action: Int, argument: Int): Boolean
+
+    external fun performPlzaCompanionItemAction(operation: Int, itemId: Int, partyTarget: Int): Int
 
     external fun getAppletCaptureBuffer(): ByteArray
     external fun getAppletCaptureWidth(): Int

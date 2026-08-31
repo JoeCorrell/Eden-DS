@@ -78,6 +78,14 @@ struct CodeSet final {
         return segments[2];
     }
 
+    Segment& InjectedCodeSegment() {
+        return injected_code_segment;
+    }
+
+    const Segment& InjectedCodeSegment() const {
+        return injected_code_segment;
+    }
+
 #ifdef HAS_NCE
     Segment& PatchSegment() {
         return patch_segment;
@@ -100,6 +108,7 @@ struct CodeSet final {
     std::vector<u8> memory;
     /// The segments that comprise this code set.
     std::array<Segment, 3> segments;
+    Segment injected_code_segment;
 
 #ifdef HAS_NCE
     Segment patch_segment;

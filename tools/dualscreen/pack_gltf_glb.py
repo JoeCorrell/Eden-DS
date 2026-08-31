@@ -148,6 +148,156 @@ def sanitize_assimp_document(
             views[int(accessor["bufferView"])].pop("target", None)
 
 
+def identity_matrix() -> list[float]:
+    return [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0,
+            0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+
+
+def multiply_matrices(left: list[float], right: list[float]) -> list[float]:
+    output = [0.0] * 16
+    for column in range(4):
+        for row in range(4):
+            output[column * 4 + row] = sum(
+                left[index * 4 + row] * right[column * 4 + index]
+                for index in range(4)
+            )
+    return output
+
+
+def invert_matrix(matrix: list[float]) -> list[float]:
+    rows = [
+        [matrix[column * 4 + row] for column in range(4)] +
+        [1.0 if row == column else 0.0 for column in range(4)]
+        for row in range(4)
+    ]
+    for column in range(4):
+        pivot = max(range(column, 4), key=lambda row: abs(rows[row][column]))
+        if abs(rows[pivot][column]) <= 1e-10:
+            raise ValueError("non-invertible glTF joint matrix")
+        rows[column], rows[pivot] = rows[pivot], rows[column]
+        divisor = rows[column][column]
+        rows[column] = [value / divisor for value in rows[column]]
+        for row in range(4):
+            if row == column:
+                continue
+            factor = rows[row][column]
+            rows[row] = [
+                rows[row][index] - factor * rows[column][index]
+                for index in range(8)
+            ]
+    return [rows[row][column + 4] for column in range(4) for row in range(4)]
+
+
+def localize_absolute_node_matrices(document: dict[str, object]) -> int:
+    nodes = document.get("nodes", [])
+    parents = [-1] * len(nodes)
+    for parent_index, node in enumerate(nodes):
+        for child in node.get("children", []):
+            child_index = int(child)
+            if child_index < 0 or child_index >= len(nodes):
+                raise ValueError("node child index is out of range")
+            if parents[child_index] >= 0:
+                raise ValueError("glTF node has multiple parents")
+            parents[child_index] = parent_index
+    absolute = [
+        [float(value) for value in node.get("matrix", identity_matrix())]
+        for node in nodes
+    ]
+    localized = 0
+    for node_index, parent_index in enumerate(parents):
+        if parent_index < 0:
+            continue
+        nodes[node_index]["matrix"] = multiply_matrices(
+            invert_matrix(absolute[parent_index]), absolute[node_index]
+        )
+        localized += 1
+    return localized
+
+
+def repair_inverse_bind_matrices(
+    document: dict[str, object], views: list[dict[str, object]], binary: bytearray
+) -> tuple[int, float]:
+    nodes = document.get("nodes", [])
+    skins = document.get("skins", [])
+    accessors = document.get("accessors", [])
+    parents = [-1] * len(nodes)
+    for node_index, node in enumerate(nodes):
+        for child in node.get("children", []):
+            child_index = int(child)
+            if parents[child_index] < 0:
+                parents[child_index] = node_index
+
+    local_matrices = [
+        [float(value) for value in node.get("matrix", identity_matrix())]
+        for node in nodes
+    ]
+    world_matrices: list[list[float] | None] = [None] * len(nodes)
+    resolving = [False] * len(nodes)
+
+    def resolve_world(node_index: int) -> list[float]:
+        cached = world_matrices[node_index]
+        if cached is not None:
+            return cached
+        if resolving[node_index]:
+            raise ValueError("cyclic glTF node graph")
+        resolving[node_index] = True
+        parent = parents[node_index]
+        world = local_matrices[node_index]
+        if parent >= 0:
+            world = multiply_matrices(resolve_world(parent), world)
+        resolving[node_index] = False
+        world_matrices[node_index] = world
+        return world
+
+    repaired = 0
+    maximum_deviation = 0.0
+    for skin_index, skin in enumerate(skins):
+        joints = [int(joint) for joint in skin.get("joints", [])]
+        accessor_index = skin.get("inverseBindMatrices")
+        if not joints or accessor_index is None:
+            continue
+        accessor = accessors[int(accessor_index)]
+        if (int(accessor.get("componentType", 0)) != 5126 or
+                accessor.get("type") != "MAT4" or
+                int(accessor.get("count", 0)) < len(joints)):
+            raise ValueError("invalid inverse bind matrix accessor")
+        view = views[int(accessor["bufferView"])]
+        if int(view.get("buffer", 0)) != 0:
+            raise ValueError("inverse bind matrices use an unsupported buffer")
+        offset = int(view.get("byteOffset", 0)) + int(accessor.get("byteOffset", 0))
+        stride = int(view.get("byteStride", 64))
+        if stride < 64 or offset < 0 or offset + (len(joints) - 1) * stride + 64 > len(binary):
+            raise ValueError("inverse bind matrices exceed their buffer")
+
+        mesh_world = identity_matrix()
+        for node_index, node in enumerate(nodes):
+            if int(node.get("skin", -1)) == skin_index:
+                mesh_world = resolve_world(node_index)
+                break
+        corrected: list[tuple[int, list[float]]] = []
+        deviation = 0.0
+        for joint_index, node_index in enumerate(joints):
+            joint_world = resolve_world(node_index)
+            matrix_offset = offset + joint_index * stride
+            current = list(struct.unpack_from("<16f", binary, matrix_offset))
+            product = multiply_matrices(joint_world, current)
+            deviation = max(
+                deviation,
+                max(abs(product[index] - mesh_world[index]) for index in range(16)),
+            )
+            corrected.append((
+                matrix_offset,
+                multiply_matrices(invert_matrix(joint_world), mesh_world),
+            ))
+        if deviation <= 0.001:
+            continue
+        for matrix_offset, matrix in corrected:
+            struct.pack_into("<16f", binary, matrix_offset, *matrix)
+        repaired += 1
+        maximum_deviation = max(maximum_deviation, deviation)
+    return repaired, maximum_deviation
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("input", type=Path)
@@ -182,6 +332,7 @@ def main() -> int:
 
     normalize_joint_accessors(document, views, binary)
     sanitize_assimp_document(document, views)
+    localize_absolute_node_matrices(document)
 
     for image in document.get("images", []):
         uri = image.pop("uri", None)

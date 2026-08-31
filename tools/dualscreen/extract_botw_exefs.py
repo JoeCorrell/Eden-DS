@@ -72,6 +72,20 @@ def content_key(header: bytes, production: dict[str, str], titles: dict[str, str
     rights_id = header[0x230:0x240].hex()
     crypto_type = max(header[0x206], header[0x220])
     generation = max(0, crypto_type - 1)
+    if rights_id == "0" * 32:
+        key_area_names = ("application", "ocean", "system")
+        key_area_index = header[0x207]
+        if key_area_index >= len(key_area_names):
+            raise RuntimeError("The NCA key-area index is invalid")
+        key_name = f"key_area_key_{key_area_names[key_area_index]}_{generation:02x}"
+        if key_name not in production:
+            raise RuntimeError(f"Required key-area material is unavailable: {key_name}")
+        key_area_key = bytes.fromhex(production[key_name])
+        encrypted_key_area = header[0x300:0x340]
+        if len(key_area_key) != 16 or len(encrypted_key_area) != 0x40:
+            raise RuntimeError("NCA key-area material has an invalid length")
+        decrypted_key_area = AES.new(key_area_key, AES.MODE_ECB).decrypt(encrypted_key_area)
+        return decrypted_key_area[0x20:0x30]
     title_kek_name = f"titlekek_{generation:02x}"
     if rights_id not in titles or title_kek_name not in production:
         raise RuntimeError("Required title key material is unavailable")

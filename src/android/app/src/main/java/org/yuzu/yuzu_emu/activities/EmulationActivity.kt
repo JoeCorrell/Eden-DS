@@ -536,6 +536,14 @@ class EmulationActivity : AppCompatActivity(), SensorEventListener,
             notifyControllerInput()
         }
 
+        if (isControllerInput && BotwControllerBridge.dispatchKeyEvent(event)) {
+            return true
+        }
+
+        if (isControllerInput && PlzaControllerBridge.dispatchKeyEvent(event)) {
+            return true
+        }
+
         return InputHandler.dispatchKeyEvent(event)
     }
 
@@ -560,6 +568,12 @@ class EmulationActivity : AppCompatActivity(), SensorEventListener,
 
         if (isControllerInput) {
             notifyControllerInput()
+            if (BotwControllerBridge.dispatchMotionEvent(event)) {
+                return true
+            }
+            if (PlzaControllerBridge.dispatchMotionEvent(event)) {
+                return true
+            }
         }
 
         return InputHandler.dispatchGenericMotionEvent(event)

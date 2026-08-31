@@ -1,0 +1,55 @@
+
+******** BmGame.xxx ********
+
+appDecompress: unknown compression flags 8, detected FD, retrying ...
+
+******** BmGame.xxx ********
+
+appDecompress: unknown compression flags 8, detected FD, retrying ...
+
+******** BmGame.xxx ********
+
+appDecompress: unknown compression flags 8, detected FD, retrying ...
+
+******** BmGame.xxx ********
+
+appDecompress: unknown compression flags 8, detected FD, retrying ...
+
+******** BmGame.xxx ********
+
+appDecompress: unknown compression flags 8, detected FD, retrying ...
+
+******** BmGame.xxx ********
+
+appDecompress: unknown compression flags 8, detected FD, retrying ...
+
+******** Loading object Texture2D'BmGame.Equipment_Batarang_D' ********
+
+ERROR: Package "BmGame.xxx": wrong name index 1682178048
+UnPackage::SerializeFName: pos=04E2BA63 <- FPropertyTag<< <- CTypeInfo::SerializeUnrealProps <- UObject::Serialize <- UTexture3::Serialize <- UTexture2D::Serialize <- LoadObject: Texture2D'BmGame.Equipment_Batarang_D', pos=4E2BA63, ver=579/21, game=batman <- UObject::EndLoad <- Main: umodel_build=1590
+
+
+******** Upgrade_Health1_SF.xxx ********
+
+appDecompress: unknown compression flags 8, detected FD, retrying ...
+
+******** Upgrade_Health1_SF.xxx ********
+
+appDecompress: unknown compression flags 8, detected FD, retrying ...
+
+******** Loading object Texture2D'Upgrade_Health1_SF.Background' ********
+
+ERROR: Package "Upgrade_Health1_SF.xxx": wrong name index 1572864
+UnPackage::SerializeFName: pos=0000065E <- FPropertyTag<< <- CTypeInfo::SerializeUnrealProps <- UObject::Serialize <- UTexture3::Serialize <- UTexture2D::Serialize <- LoadObject: Texture2D'Upgrade_Health1_SF.Background', pos=65E, ver=579/21, game=batman <- UObject::EndLoad <- Main: umodel_build=1590
+
+
+******** Upgrade_Health1_SF.xxx ********
+
+ERROR: LZ4_decompress_safe returned -15
+
+appDecompress: CompSize=26234 UncompSize=131072 Flags=0xFE Bytes=8C0C <- DecompressBlock: block=9D+667A <- FUE3ArchiveReader::PrepareBuffer <- FUE3ArchiveReader::Serialize <- FArchive::ByteOrderSerialize <- FString<< <- Name: 0 <- UnPackage::LoadNameTable3 <- UnPackage::UnPackage: Upgrade_Health1_SF.xxx, ver=579/21, game=batman4 <- UnPackage::LoadPackage(info): Upgrade_Health1_SF.xxx <- Main: umodel_build=1590
+
+
+******** BmGame.xxx ********
+
+appDecompress: unknown compression flags 8, detected FD, retrying ...

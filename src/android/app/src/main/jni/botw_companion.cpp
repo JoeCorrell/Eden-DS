@@ -55,6 +55,7 @@ constexpr float HyruleWorldLimit = 20'000.0f;
 constexpr VAddr QuestManagerStaticOffset = 0x01E46720;
 constexpr VAddr QuestArrayCountOffset = 0xB8;
 constexpr VAddr QuestArrayPointersOffset = 0xC0;
+constexpr VAddr QuestStateOffset = 0x0C;
 constexpr VAddr QuestNamePointerOffset = 0x48;
 constexpr VAddr QuestLocationPointerOffset = 0x38;
 constexpr VAddr QuestStepCountOffset = 0xA0;
@@ -73,6 +74,7 @@ constexpr VAddr PouchListOffset = 0x68;
 constexpr VAddr OffsetListNextOffset = 0x08;
 constexpr VAddr OffsetListCountOffset = 0x10;
 constexpr VAddr OffsetListNodeOffset = 0x14;
+constexpr VAddr PouchItemListNodeOffset = 0x08;
 constexpr VAddr PouchItemTypeOffset = 0x18;
 constexpr VAddr PouchItemUseOffset = 0x1C;
 constexpr VAddr PouchItemValueOffset = 0x20;
@@ -81,17 +83,34 @@ constexpr VAddr PouchItemInInventoryOffset = 0x25;
 constexpr VAddr PouchItemNamePointerOffset = 0x30;
 constexpr VAddr PouchItemModifierValueOffset = 0x78;
 constexpr VAddr PouchItemModifierFlagsOffset = 0x80;
+constexpr VAddr PouchItemCookHealthRecoverOffset = 0x80;
+constexpr VAddr PouchItemCookEffectDurationOffset = 0x84;
+constexpr VAddr PouchItemCookSellPriceOffset = 0x88;
+constexpr VAddr PouchItemCookEffectIdOffset = 0x8C;
+constexpr VAddr PouchItemCookEffectLevelOffset = 0x90;
+constexpr VAddr PouchTabsOffset = 0x44230;
+constexpr size_t PouchTabCount = 50;
+constexpr size_t PouchItemsPerTab = 20;
+constexpr VAddr PouchGrabbedItemsOffset = 0x444A0;
+constexpr VAddr PouchGrabbedItemStride = 0x10;
+constexpr size_t PouchGrabbedItemCapacity = 5;
 constexpr s32 MaxPouchItems = 420;
 
 constexpr int ActionEquipItem = 1;
 constexpr int ActionSelectRune = 2;
 constexpr int ActionFastTravel = 3;
-constexpr size_t EquipMailboxSize = 0xC0;
+constexpr int ActionEatItem = 4;
+constexpr int ActionHoldItem = 5;
+constexpr int ActionUnequipItem = 6;
+constexpr size_t EquipMailboxSize = 0x4000;
 constexpr size_t EquipMailboxRequestOffset = 0;
 constexpr size_t EquipMailboxCompletedOffset = 8;
 constexpr size_t EquipMailboxStateOffset = 16;
-constexpr size_t EquipMailboxTypeOffset = 24;
+constexpr size_t EquipMailboxTypeOffset = 20;
+constexpr size_t EquipMailboxReservedOffset = 24;
 constexpr size_t EquipMailboxAttemptsOffset = 28;
+constexpr size_t EatMailboxSlotOffset = 0x20;
+constexpr size_t ActionStageOffset = 0x24;
 constexpr size_t FastTravelMapNameOffset = 0x40;
 constexpr size_t FastTravelMapNameSize = 0x40;
 constexpr size_t FastTravelPositionNameOffset = 0x80;
@@ -101,8 +120,66 @@ constexpr u32 EquipMailboxQueued = 1;
 constexpr u32 EquipMailboxRunning = 2;
 constexpr u32 EquipMailboxSucceeded = 3;
 constexpr u32 EquipMailboxRejected = 4;
+constexpr u32 EquipMailboxClaimed = 5;
+constexpr u32 EquipMailboxChecking = 6;
 constexpr u32 RuneMailboxTypeSentinel = 0xFFFFFFFFU;
 constexpr u32 FastTravelMailboxTypeSentinel = 0xFFFFFFFEU;
+constexpr u32 HoldMailboxTypeSentinel = 0xFFFFFFFDU;
+constexpr u32 EatMailboxTypeSentinel = 0xFFFFFFFCU;
+constexpr u32 UnequipMailboxTypeSentinel = 0xFFFFFFFBU;
+constexpr size_t HoldControllerMailboxOffset = 0xC8;
+constexpr size_t ActionDiagnosticSequenceOffset = 0xD0;
+constexpr size_t ActionDiagnosticValidationFlagsOffset = 0xD4;
+constexpr size_t ActionDiagnosticItemTypeOffset = 0xD8;
+constexpr size_t ActionDiagnosticItemUseOffset = 0xDC;
+constexpr size_t ActionDiagnosticQuantityBeforeOffset = 0xE0;
+constexpr size_t ActionDiagnosticInInventoryBeforeOffset = 0xE4;
+constexpr size_t ActionDiagnosticTabOffset = 0xE8;
+constexpr size_t ActionDiagnosticSlotOffset = 0xEC;
+constexpr size_t ActionDiagnosticHeldBeforeOffset = 0xF0;
+constexpr size_t ActionDiagnosticNativeResultOffset = 0xF4;
+constexpr size_t ActionDiagnosticTargetOffset = 0x100;
+constexpr size_t ActionDiagnosticPouchManagerOffset = 0x108;
+constexpr size_t ActionDiagnosticPlayerOffset = 0x110;
+constexpr size_t ActionDiagnosticControllerOffset = 0x118;
+constexpr size_t ActionDiagnosticActiveFlagPointerOffset = 0x120;
+constexpr size_t ActionDiagnosticControllerStateOffset = 0x128;
+constexpr size_t ActionDiagnosticControllerActionOffset = 0x12C;
+constexpr size_t ActionDiagnosticControllerTargetOffset = 0x130;
+constexpr size_t ActionDiagnosticControllerActiveOffset = 0x138;
+constexpr size_t ActionDiagnosticNodeOffsetOffset = 0x13C;
+constexpr size_t ActionDiagnosticTabHeadOffset = 0x140;
+constexpr size_t ActionDiagnosticTabItemCountOffset = 0x148;
+constexpr size_t ActionDiagnosticGuestQuantityAfterOffset = 0x14C;
+constexpr size_t ActionDiagnosticGuestInInventoryAfterOffset = 0x150;
+constexpr u32 ActionDiagnosticUnavailable = 0xFFFFFFFFU;
+constexpr VAddr EatNotifyStorageOffset = 0x01E15FB8;
+constexpr VAddr EatScreenRegistryOffset = 0x01E374B8;
+constexpr VAddr HoldControllerGotOffset = 0x01D6A550;
+constexpr VAddr PlayerInfoStorageOffset = 0x01E13ED0;
+constexpr VAddr PlayerInfoActorOffset = 0x60;
+constexpr VAddr PlayerInfoLinkOffset = 0x68;
+constexpr VAddr HoldControllerPlayerLinkOffset = 0x150;
+constexpr VAddr BaseProcLinkIdOffset = 0x8;
+constexpr VAddr BaseProcLinkAcquiredOffset = 0xC;
+constexpr u32 InvalidBaseProcLinkId = 0xFFFFFFFFU;
+
+constexpr bool IsEquipMailboxBusy(u32 state) {
+    return state == EquipMailboxQueued || state == EquipMailboxRunning ||
+           state == EquipMailboxClaimed || state == EquipMailboxChecking;
+}
+
+constexpr std::string_view ItemActionName(int action) {
+    switch (action) {
+    case ActionEquipItem: return "Equip";
+    case ActionSelectRune: return "SelectRune";
+    case ActionFastTravel: return "FastTravel";
+    case ActionEatItem: return "Eat";
+    case ActionHoldItem: return "Hold";
+    case ActionUnequipItem: return "Unequip";
+    default: return "Unknown";
+    }
+}
 
 
 
@@ -163,6 +240,11 @@ struct PouchItemSnapshot {
     s32 value{};
     u32 modifier_value{};
     u32 modifier_flags{};
+    s32 cook_health_recover{};
+    s32 cook_effect_duration{};
+    s32 cook_sell_price{};
+    s32 cook_effect_id{-1};
+    float cook_effect_level{};
     bool equipped{};
     std::string name;
 };
@@ -235,6 +317,27 @@ struct ShrineFlagAddressCache {
 };
 
 ShrineFlagAddressCache ShrineFlagCache;
+
+void ResetSnapshotCaches() {
+    {
+        std::scoped_lock lock{HealthCache.mutex};
+        HealthCache.process_id = 0;
+        HealthCache.component = 0;
+        HealthCache.getter = 0;
+        HealthCache.address = 0;
+    }
+    {
+        std::scoped_lock lock{ShrineFlagCache.mutex};
+        ShrineFlagCache.process_id = 0;
+        ShrineFlagCache.buffer = 0;
+        ShrineFlagCache.entries = 0;
+        ShrineFlagCache.count = 0;
+        ShrineFlagCache.generation = 0;
+        ShrineFlagCache.entered.fill(0);
+        ShrineFlagCache.cleared.fill(0);
+        ShrineFlagCache.sheik_sensor_enabled = 0;
+    }
+}
 
 struct ActorStats {
     std::string_view name;
@@ -386,6 +489,9 @@ const ItemText* FindItemText(std::string_view actor) {
 
 std::optional<s32> GetItemPower(const PouchItemSnapshot& item) {
     const auto* actor = FindActorStats(item.name);
+    if (item.type >= 4 && item.type <= 6) {
+        return actor ? std::optional<s32>{actor->defense} : std::nullopt;
+    }
     if (!actor) {
         return std::nullopt;
     }
@@ -406,9 +512,6 @@ std::optional<s32> GetItemPower(const PouchItemSnapshot& item) {
         return add_checked(
             actor->attack,
             (item.modifier_flags & WeaponModifierAddAttack) ? item.modifier_value : 0);
-    }
-    if (item.type >= 4 && item.type <= 6) {
-        return actor->defense;
     }
     return std::nullopt;
 }
@@ -516,6 +619,157 @@ std::string JsonString(std::string_view value) {
     return out.str();
 }
 
+struct ActionDiagnosticSnapshot {
+    u32 sequence{};
+    u32 validation_flags{};
+    s32 item_type{};
+    s32 item_use{};
+    s32 quantity_before{};
+    u32 in_inventory_before{};
+    u32 tab{ActionDiagnosticUnavailable};
+    u32 slot{ActionDiagnosticUnavailable};
+    u32 held_before{ActionDiagnosticUnavailable};
+    u32 native_result{};
+    VAddr target{};
+    VAddr pouch_manager{};
+    VAddr player{};
+    VAddr controller{};
+    VAddr active_flag_pointer{};
+    u32 controller_state{ActionDiagnosticUnavailable};
+    u32 controller_action{ActionDiagnosticUnavailable};
+    VAddr controller_target{};
+    u32 controller_active{ActionDiagnosticUnavailable};
+    u32 node_offset{ActionDiagnosticUnavailable};
+    VAddr tab_head{};
+    u32 tab_item_count{ActionDiagnosticUnavailable};
+    s32 guest_quantity_after{-1};
+    u32 guest_in_inventory_after{ActionDiagnosticUnavailable};
+};
+
+ActionDiagnosticSnapshot ReadActionDiagnosticSnapshot(Core::System& system, VAddr mailbox,
+                                                       bool available) {
+    if (!available) {
+        return {};
+    }
+    ActionDiagnosticSnapshot result;
+    result.sequence = LoadEquipMailbox<u32>(system, mailbox, ActionDiagnosticSequenceOffset,
+                                            __ATOMIC_ACQUIRE);
+    if (result.sequence == 0) {
+        return {};
+    }
+    result.validation_flags = LoadEquipMailbox<u32>(
+        system, mailbox, ActionDiagnosticValidationFlagsOffset, __ATOMIC_RELAXED);
+    result.item_type = LoadEquipMailbox<s32>(system, mailbox, ActionDiagnosticItemTypeOffset,
+                                             __ATOMIC_RELAXED);
+    result.item_use = LoadEquipMailbox<s32>(system, mailbox, ActionDiagnosticItemUseOffset,
+                                            __ATOMIC_RELAXED);
+    result.quantity_before = LoadEquipMailbox<s32>(
+        system, mailbox, ActionDiagnosticQuantityBeforeOffset, __ATOMIC_RELAXED);
+    result.in_inventory_before = LoadEquipMailbox<u32>(
+        system, mailbox, ActionDiagnosticInInventoryBeforeOffset, __ATOMIC_RELAXED);
+    result.tab = LoadEquipMailbox<u32>(system, mailbox, ActionDiagnosticTabOffset,
+                                       __ATOMIC_RELAXED);
+    result.slot = LoadEquipMailbox<u32>(system, mailbox, ActionDiagnosticSlotOffset,
+                                        __ATOMIC_RELAXED);
+    result.held_before = LoadEquipMailbox<u32>(system, mailbox,
+                                               ActionDiagnosticHeldBeforeOffset,
+                                               __ATOMIC_RELAXED);
+    result.native_result = LoadEquipMailbox<u32>(
+        system, mailbox, ActionDiagnosticNativeResultOffset, __ATOMIC_RELAXED);
+    result.target = LoadEquipMailbox<u64>(system, mailbox, ActionDiagnosticTargetOffset,
+                                          __ATOMIC_RELAXED);
+    result.pouch_manager = LoadEquipMailbox<u64>(
+        system, mailbox, ActionDiagnosticPouchManagerOffset, __ATOMIC_RELAXED);
+    result.player = LoadEquipMailbox<u64>(system, mailbox, ActionDiagnosticPlayerOffset,
+                                          __ATOMIC_RELAXED);
+    result.controller = LoadEquipMailbox<u64>(system, mailbox, ActionDiagnosticControllerOffset,
+                                              __ATOMIC_RELAXED);
+    result.active_flag_pointer = LoadEquipMailbox<u64>(
+        system, mailbox, ActionDiagnosticActiveFlagPointerOffset, __ATOMIC_RELAXED);
+    result.controller_state = LoadEquipMailbox<u32>(
+        system, mailbox, ActionDiagnosticControllerStateOffset, __ATOMIC_RELAXED);
+    result.controller_action = LoadEquipMailbox<u32>(
+        system, mailbox, ActionDiagnosticControllerActionOffset, __ATOMIC_RELAXED);
+    result.controller_target = LoadEquipMailbox<u64>(
+        system, mailbox, ActionDiagnosticControllerTargetOffset, __ATOMIC_RELAXED);
+    result.controller_active = LoadEquipMailbox<u32>(
+        system, mailbox, ActionDiagnosticControllerActiveOffset, __ATOMIC_RELAXED);
+    result.node_offset = LoadEquipMailbox<u32>(
+        system, mailbox, ActionDiagnosticNodeOffsetOffset, __ATOMIC_RELAXED);
+    result.tab_head = LoadEquipMailbox<u64>(system, mailbox, ActionDiagnosticTabHeadOffset,
+                                            __ATOMIC_RELAXED);
+    result.tab_item_count = LoadEquipMailbox<u32>(
+        system, mailbox, ActionDiagnosticTabItemCountOffset, __ATOMIC_RELAXED);
+    result.guest_quantity_after = LoadEquipMailbox<s32>(
+        system, mailbox, ActionDiagnosticGuestQuantityAfterOffset, __ATOMIC_RELAXED);
+    result.guest_in_inventory_after = LoadEquipMailbox<u32>(
+        system, mailbox, ActionDiagnosticGuestInInventoryAfterOffset, __ATOMIC_RELAXED);
+    return result;
+}
+
+void AppendActionDiagnosticJson(std::ostringstream& out,
+                                const ActionDiagnosticSnapshot& diagnostic,
+                                std::optional<s32> quantity_after,
+                                std::optional<bool> in_inventory_after,
+                                std::optional<size_t> held_after) {
+    const auto append_optional_u32 = [&](u32 value) {
+        if (value == ActionDiagnosticUnavailable) {
+            out << "null";
+        } else {
+            out << value;
+        }
+    };
+    out << R"(,"actionDiagnostic":{"sequence":)" << diagnostic.sequence
+        << R"(,"validationFlags":)" << diagnostic.validation_flags
+        << R"(,"itemType":)" << diagnostic.item_type
+        << R"(,"itemUse":)" << diagnostic.item_use
+        << R"(,"quantityBefore":)" << diagnostic.quantity_before
+        << R"(,"inInventoryBefore":)"
+        << (diagnostic.in_inventory_before != 0 ? "true" : "false")
+        << R"(,"tab":)";
+    append_optional_u32(diagnostic.tab);
+    out << R"(,"slot":)";
+    append_optional_u32(diagnostic.slot);
+    out << R"(,"nodeOffset":)";
+    append_optional_u32(diagnostic.node_offset);
+    out << R"(,"tabItemCount":)";
+    append_optional_u32(diagnostic.tab_item_count);
+    out << R"(,"guestQuantityAfter":)"
+        << (diagnostic.guest_quantity_after >= 0
+                ? std::to_string(diagnostic.guest_quantity_after)
+                : "null")
+        << R"(,"guestInInventoryAfter":)";
+    if (diagnostic.guest_in_inventory_after == ActionDiagnosticUnavailable) {
+        out << "null";
+    } else {
+        out << (diagnostic.guest_in_inventory_after != 0 ? "true" : "false");
+    }
+    out << R"(,"heldBefore":)";
+    append_optional_u32(diagnostic.held_before);
+    out << R"(,"nativeResult":)" << diagnostic.native_result
+        << R"(,"target":)" << JsonString(HexAddress(diagnostic.target))
+        << R"(,"pouchManager":)" << JsonString(HexAddress(diagnostic.pouch_manager))
+        << R"(,"player":)" << JsonString(HexAddress(diagnostic.player))
+        << R"(,"controller":)" << JsonString(HexAddress(diagnostic.controller))
+        << R"(,"activeFlagPointer":)"
+        << JsonString(HexAddress(diagnostic.active_flag_pointer))
+        << R"(,"controllerStateBefore":)";
+    append_optional_u32(diagnostic.controller_state);
+    out << R"(,"controllerActionBefore":)";
+    append_optional_u32(diagnostic.controller_action);
+    out << R"(,"controllerActiveBefore":)";
+    append_optional_u32(diagnostic.controller_active);
+    out << R"(,"controllerTargetBefore":)"
+        << JsonString(HexAddress(diagnostic.controller_target))
+        << R"(,"tabHead":)" << JsonString(HexAddress(diagnostic.tab_head))
+        << R"(,"quantityAfter":)"
+        << (quantity_after ? std::to_string(*quantity_after) : "null")
+        << R"(,"inInventoryAfter":)"
+        << (in_inventory_after ? (*in_inventory_after ? "true" : "false") : "null")
+        << R"(,"heldAfter":)"
+        << (held_after ? std::to_string(*held_after) : "null") << '}';
+}
+
 std::string ReadCodeHex(Core::Memory::Memory& memory, VAddr address) {
     std::array<u8, 32> code{};
     if (!address || !memory.IsValidVirtualAddressRange(address, code.size()) ||
@@ -568,18 +822,6 @@ std::optional<PlayerMapSnapshot> ReadPlayerMap(Core::Memory::Memory& memory, VAd
     return PlayerMapSnapshot{x, y, z, heading};
 }
 
-bool IsFinishedQuestStep(std::string_view step, std::string_view message) {
-    const auto contains_finish = [](std::string_view value) {
-        std::string lower{value};
-        std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) {
-            return static_cast<char>(std::tolower(c));
-        });
-        return lower.find("finish") != std::string::npos ||
-               lower.find("complete") != std::string::npos;
-    };
-    return contains_finish(step) || contains_finish(message);
-}
-
 std::optional<std::vector<QuestSnapshot>> ReadQuests(Core::Memory::Memory& memory,
                                                       VAddr main_base) {
     const auto manager = Read<u64>(memory, main_base + QuestManagerStaticOffset);
@@ -606,6 +848,10 @@ std::optional<std::vector<QuestSnapshot>> ReadQuests(Core::Memory::Memory& memor
     for (const VAddr quest : quest_pointers) {
         std::array<u8, QuestCurrentStepOffset + sizeof(s32)> fields{};
         if (!quest || !ReadBytes(memory, quest, fields)) {
+            continue;
+        }
+        const u32 state = DecodeScalar<u32>(fields, QuestStateOffset);
+        if (state != 1) {
             continue;
         }
         const s32 current_step = DecodeScalar<s32>(fields, QuestCurrentStepOffset);
@@ -647,7 +893,6 @@ std::optional<std::vector<QuestSnapshot>> ReadQuests(Core::Memory::Memory& memor
         if (!localized_objective) {
             localized_objective = FindQuestText(label_base + "_Desc");
         }
-        const bool complete = IsFinishedQuestStep(step, message);
         const auto location = ReadCString(
             memory, DecodeScalar<u64>(fields, QuestLocationPointerOffset));
         const auto type =
@@ -657,10 +902,10 @@ std::optional<std::vector<QuestSnapshot>> ReadQuests(Core::Memory::Memory& memor
             *actor_name,
             localized_title ? std::string(localized_title->text) : *actor_name,
             localized_objective ? std::string(localized_objective->text) : std::string{},
-            complete ? "Completed" : "In Progress",
+            "In Progress",
             location.value_or(""),
             type.value_or(""),
-            complete,
+            false,
         });
     }
     std::stable_sort(quests.begin(), quests.end(), [](const auto& left, const auto& right) {
@@ -717,8 +962,79 @@ const char* EquipmentSlotName(s32 type) {
     }
 }
 
-std::optional<std::vector<PouchItemSnapshot>> ReadPouchItems(Core::Memory::Memory& memory,
-                                                              VAddr manager) {
+std::optional<size_t> ReadGrabbedItemCount(Core::Memory::Memory& memory, VAddr manager) {
+    size_t count = 0;
+    for (size_t index = 0; index < PouchGrabbedItemCapacity; ++index) {
+        const auto item = Read<u64>(
+            memory, manager + PouchGrabbedItemsOffset + index * PouchGrabbedItemStride);
+        if (!item) {
+            return std::nullopt;
+        }
+        if (*item != 0) {
+            ++count;
+        }
+    }
+    return count;
+}
+
+struct PouchSelection {
+    u32 tab{};
+    u32 slot{};
+    u32 node_offset{};
+    u32 tab_item_count{};
+    VAddr tab_head{};
+};
+
+std::optional<PouchSelection> FindPouchSelection(Core::Memory::Memory& memory, VAddr manager,
+                                                  VAddr target) {
+    const VAddr list_sentinel = manager + PouchListOffset;
+    const auto raw_node_offset = Read<s32>(memory, manager + PouchListOffset +
+                                                       OffsetListNodeOffset);
+    if (!raw_node_offset || *raw_node_offset <= 0 || *raw_node_offset > 0x100) {
+        return std::nullopt;
+    }
+    const auto node_offset = static_cast<u32>(*raw_node_offset);
+    for (u32 tab = 0; tab < PouchTabCount; ++tab) {
+        const auto head = Read<u64>(memory, manager + PouchTabsOffset + tab * sizeof(u64));
+        if (!head) {
+            return std::nullopt;
+        }
+        VAddr item = *head;
+        for (u32 slot = 0; item && slot < PouchItemsPerTab; ++slot) {
+            if (item == target) {
+                u32 tab_item_count = slot + 1;
+                VAddr count_item = item;
+                while (tab_item_count < PouchItemsPerTab) {
+                    const auto next_node = Read<u64>(
+                        memory, count_item + node_offset + OffsetListNextOffset);
+                    if (!next_node || *next_node == list_sentinel ||
+                        *next_node < node_offset) {
+                        break;
+                    }
+                    count_item = *next_node - node_offset;
+                    ++tab_item_count;
+                }
+                return PouchSelection{tab, slot, node_offset, tab_item_count, *head};
+            }
+            const auto next_node =
+                Read<u64>(memory, item + node_offset + OffsetListNextOffset);
+            if (!next_node) {
+                return std::nullopt;
+            }
+            if (*next_node == list_sentinel) {
+                break;
+            }
+            if (*next_node < node_offset) {
+                return std::nullopt;
+            }
+            item = *next_node - node_offset;
+        }
+    }
+    return std::nullopt;
+}
+
+std::optional<std::vector<PouchItemSnapshot>> ReadPouchItemsOnce(Core::Memory::Memory& memory,
+                                                                  VAddr manager) {
     const VAddr list = manager + PouchListOffset;
     constexpr size_t ListFieldsSize =
         OffsetListNodeOffset + sizeof(s32) - OffsetListNextOffset;
@@ -754,8 +1070,9 @@ std::optional<std::vector<PouchItemSnapshot>> ReadPouchItems(Core::Memory::Memor
 
 
 
+    const size_t expected_nodes = static_cast<size_t>(count);
     size_t visited_nodes = 0;
-    while (node != list && visited_nodes < static_cast<size_t>(MaxPouchItems)) {
+    while (node != list && visited_nodes < expected_nodes) {
         ++visited_nodes;
         if (node < static_cast<u64>(node_offset)) {
             return std::nullopt;
@@ -791,6 +1108,11 @@ std::optional<std::vector<PouchItemSnapshot>> ReadPouchItems(Core::Memory::Memor
         }
         u32 modifier_value = 0;
         u32 modifier_flags = 0;
+        s32 cook_health_recover = 0;
+        s32 cook_effect_duration = 0;
+        s32 cook_sell_price = 0;
+        s32 cook_effect_id = -1;
+        float cook_effect_level = 0.0f;
         if (type <= 3) {
             std::array<u8, ModifierFieldsSize> modifier_fields{};
             if (!ReadBytes(memory, item + PouchItemModifierValueOffset, modifier_fields)) {
@@ -802,17 +1124,68 @@ std::optional<std::vector<PouchItemSnapshot>> ReadPouchItems(Core::Memory::Memor
             if ((modifier_flags & ~WeaponModifierKnownMask) != 0) {
                 return std::nullopt;
             }
+        } else if (type == 8) {
+            constexpr size_t CookFieldsSize =
+                PouchItemCookEffectLevelOffset + sizeof(float) - PouchItemCookHealthRecoverOffset;
+            std::array<u8, CookFieldsSize> cook_fields{};
+            if (!ReadBytes(memory, item + PouchItemCookHealthRecoverOffset, cook_fields)) {
+                return std::nullopt;
+            }
+            cook_health_recover = DecodeScalar<s32>(cook_fields, 0);
+            cook_effect_duration = DecodeScalar<s32>(
+                cook_fields, PouchItemCookEffectDurationOffset - PouchItemCookHealthRecoverOffset);
+            cook_sell_price = DecodeScalar<s32>(
+                cook_fields, PouchItemCookSellPriceOffset - PouchItemCookHealthRecoverOffset);
+            const float effect_id = DecodeScalar<float>(
+                cook_fields, PouchItemCookEffectIdOffset - PouchItemCookHealthRecoverOffset);
+            cook_effect_level = DecodeScalar<float>(
+                cook_fields, PouchItemCookEffectLevelOffset - PouchItemCookHealthRecoverOffset);
+            if (!std::isfinite(effect_id) || !std::isfinite(cook_effect_level) ||
+                effect_id < -1.0f || effect_id > 16.0f || std::trunc(effect_id) != effect_id ||
+                cook_effect_level < 0.0f || cook_effect_level > 10000.0f ||
+                cook_health_recover < 0 || cook_health_recover > 10000 ||
+                cook_effect_duration < 0 || cook_effect_duration > 86400 ||
+                cook_sell_price < 0 || cook_sell_price > 1000000) {
+                return std::nullopt;
+            }
+            cook_effect_id = static_cast<s32>(effect_id);
         }
         if (in_inventory) {
-            items.push_back({item, type, item_use, value, modifier_value, modifier_flags,
-                             equipped != 0, name->second});
+            items.push_back({item,
+                             type,
+                             item_use,
+                             value,
+                             modifier_value,
+                             modifier_flags,
+                             cook_health_recover,
+                             cook_effect_duration,
+                             cook_sell_price,
+                             cook_effect_id,
+                             cook_effect_level,
+                             equipped != 0,
+                             name->second});
         }
         node = next_node;
     }
-    if (node != list || items.size() > static_cast<size_t>(count)) {
+    if (node != list || visited_nodes != expected_nodes || items.size() > expected_nodes) {
+        return std::nullopt;
+    }
+    std::array<u8, ListFieldsSize> final_list_fields{};
+    if (!ReadBytes(memory, list + OffsetListNextOffset, final_list_fields) ||
+        final_list_fields != list_fields) {
         return std::nullopt;
     }
     return items;
+}
+
+std::optional<std::vector<PouchItemSnapshot>> ReadPouchItems(Core::Memory::Memory& memory,
+                                                              VAddr manager) {
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        if (auto items = ReadPouchItemsOnce(memory, manager)) {
+            return items;
+        }
+    }
+    return std::nullopt;
 }
 
 u32 ChampionCooldownSeconds(const std::optional<float>& timer,
@@ -921,7 +1294,26 @@ void AppendPouchItemJson(std::ostringstream& out, const PouchItemSnapshot& item)
     const auto* localized = FindItemText(item.name);
     const bool equippable = item.type == 0 || item.type == 1 || item.type == 3 ||
                            (item.type >= 4 && item.type <= 6);
-    out << R"({"id":)" << item.address << R"(,"actorName":)" << JsonString(item.name)
+    std::string icon_actor_name = item.name;
+    if (item.name == "Item_Cook_C_17") {
+        switch (item.cook_effect_id) {
+        case 2: icon_actor_name += "_LifeMaxUp"; break;
+        case 4: icon_actor_name += "_ResistHot"; break;
+        case 5: icon_actor_name += "_ResistCold"; break;
+        case 6: icon_actor_name += "_ResistElectric"; break;
+        case 10: icon_actor_name += "_AttackUp"; break;
+        case 11: icon_actor_name += "_DefenseUp"; break;
+        case 12: icon_actor_name += "_Quietness"; break;
+        case 13: icon_actor_name += "_AllSpeed"; break;
+        case 14: icon_actor_name += "_GutsRecover"; break;
+        case 15: icon_actor_name += "_ExGutsMaxUp"; break;
+        case 16: icon_actor_name += "_Fireproof"; break;
+        default: break;
+        }
+    }
+    out << R"({"id":)" << item.address << R"(,"itemType":)" << item.type
+        << R"(,"actorName":)" << JsonString(item.name)
+        << R"(,"iconActorName":)" << JsonString(icon_actor_name)
         << R"(,"name":)" << JsonString(localized ? localized->name : item.name)
         << R"(,"category":)" << JsonString(PouchCategoryName(item.type))
         << R"(,"equippable":)" << (equippable ? "true" : "false");
@@ -937,6 +1329,13 @@ void AppendPouchItemJson(std::ostringstream& out, const PouchItemSnapshot& item)
         }
     } else {
         out << R"(,"count":)" << item.value;
+        if (item.type == 8) {
+            out << R"(,"healthRecover":)" << item.cook_health_recover
+                << R"(,"effectDuration":)" << item.cook_effect_duration
+                << R"(,"sellPrice":)" << item.cook_sell_price
+                << R"(,"effectId":)" << item.cook_effect_id
+                << R"(,"effectLevel":)" << item.cook_effect_level;
+        }
     }
     out << R"(,"equipped":)" << (item.equipped ? "true" : "false")
         << R"(,"description":)" << JsonString(localized ? localized->description : "") << '}';
@@ -952,7 +1351,6 @@ struct EquippedStats {
 EquippedStats GetEquippedStats(const std::vector<PouchItemSnapshot>& items) {
     EquippedStats result;
     s32 defense = 0;
-    bool defense_valid = true;
     for (const auto& item : items) {
         if (!item.equipped) {
             continue;
@@ -967,16 +1365,12 @@ EquippedStats GetEquippedStats(const std::vector<PouchItemSnapshot>& items) {
         case 6:
             if (power) {
                 defense += *power;
-            } else {
-                defense_valid = false;
             }
             break;
         default: break;
         }
     }
-    if (defense_valid) {
-        result.defense = defense;
-    }
+    result.defense = defense;
     return result;
 }
 
@@ -1278,7 +1672,7 @@ std::optional<u32> ReadSelectedRune(Core::Memory::Memory& memory, VAddr main_bas
     const auto selected = manager && *manager
                               ? Read<u32>(memory, *manager + RuneManagerSelectedTypeOffset)
                               : std::nullopt;
-    // BOTW 1.6.0 uses 0..7 for round/cube bombs, Magnesis, Stasis, Cryonis, Camera,
+    // BOTW 1.9.0 uses 0..7 for round/cube bombs, Magnesis, Stasis, Cryonis, Camera,
     // Master Cycle Zero, and Amiibo respectively.
     return selected && *selected <= 7 ? selected : std::nullopt;
 }
@@ -1320,12 +1714,14 @@ std::string GetSnapshot(EmulationSession& session, bool lightweight) {
     // while it unmaps the application process, making the lock the actual lifetime barrier.
     [[maybe_unused]] auto system_access = session.LockSystemAccess();
     if (!session.IsRunning()) {
+        ResetSnapshotCaches();
         return R"({"schema":1,"status":"not_running"})";
     }
 
     auto& system = session.System();
     const u64 title_id = system.GetApplicationProcessProgramID();
     if (title_id != BotwTitleId) {
+        ResetSnapshotCaches();
         std::ostringstream out;
         out << R"({"schema":1,"status":"wrong_title","titleId":")" << std::uppercase
             << std::hex << std::setw(16) << std::setfill('0') << title_id << R"("})";
@@ -1336,6 +1732,7 @@ std::string GetSnapshot(EmulationSession& session, bool lightweight) {
     const std::string build = Common::HexToString(
         std::span<const u8>{build_id.data(), BotwBuildId.size()});
     if (!IsExpectedBuild(system)) {
+        ResetSnapshotCaches();
         return R"({"schema":1,"status":"unsupported_build","titleId":"01007EF00011E000","buildId":)" +
                JsonString(build) + "}";
     }
@@ -1392,11 +1789,46 @@ std::string GetSnapshot(EmulationSession& session, bool lightweight) {
                                *component_max_health > 0 &&
                                static_cast<s64>(*health) <=
                                    static_cast<s64>(*component_max_health) * 4;
-    const bool valid_stamina = stamina && maximum_stamina && std::isfinite(*stamina) &&
-                               std::isfinite(*maximum_stamina) && *stamina >= 0.0f &&
-                               *maximum_stamina > 0.0f;
+    const bool valid_stamina =
+        stamina && maximum_stamina && std::isfinite(*stamina) &&
+        std::isfinite(*maximum_stamina) && *stamina >= 0.0f && *maximum_stamina > 0.0f &&
+        *maximum_stamina <= 100000.0f && *stamina <= *maximum_stamina * 4.0f;
     const auto selected_rune = ReadSelectedRune(memory, main_base);
-
+    const auto pouch_instance_storage = Read<u64>(memory, main_base + PouchSingletonGotOffset);
+    const auto pouch_manager = pouch_instance_storage
+                                   ? Read<u64>(memory, *pouch_instance_storage)
+                                   : std::nullopt;
+    const auto grabbed_item_count = pouch_manager && *pouch_manager
+                                        ? ReadGrabbedItemCount(memory, *pouch_manager)
+                                        : std::nullopt;
+    const VAddr action_mailbox = system.GetApplicationProcessCompanionMailbox();
+    const bool action_bridge = IsEquipMailboxAvailable(system, action_mailbox);
+    const u32 action_state =
+        action_bridge ? LoadEquipMailbox<u32>(system, action_mailbox, EquipMailboxStateOffset,
+                                              __ATOMIC_ACQUIRE)
+                      : EquipMailboxIdle;
+    const u32 action_attempts =
+        action_bridge ? LoadEquipMailbox<u32>(system, action_mailbox, EquipMailboxAttemptsOffset,
+                                              __ATOMIC_ACQUIRE)
+                      : 0;
+    const u64 action_request =
+        action_bridge ? LoadEquipMailbox<u64>(system, action_mailbox, EquipMailboxRequestOffset,
+                                              __ATOMIC_ACQUIRE)
+                      : 0;
+    const u64 action_completed =
+        action_bridge ? LoadEquipMailbox<u64>(system, action_mailbox, EquipMailboxCompletedOffset,
+                                              __ATOMIC_ACQUIRE)
+                      : 0;
+    const u32 action_type =
+        action_bridge ? LoadEquipMailbox<u32>(system, action_mailbox, EquipMailboxTypeOffset,
+                                              __ATOMIC_ACQUIRE)
+                      : 0;
+    const u32 action_stage =
+        action_bridge ? LoadEquipMailbox<u32>(system, action_mailbox, ActionStageOffset,
+                                              __ATOMIC_ACQUIRE)
+                      : 0;
+    const auto action_diagnostic =
+        ReadActionDiagnosticSnapshot(system, action_mailbox, action_bridge);
     if (lightweight) {
         // The 1 Hz path deliberately avoids PauseMenuDataMgr, its intrusive pouch traversal,
         // actor-name reads, GameData rune-availability lookups, and large JSON construction. A
@@ -1430,25 +1862,59 @@ std::string GetSnapshot(EmulationSession& session, bool lightweight) {
             add_number("rupees", *rupees);
         }
         out << R"(},"selectedRune":)"
-            << (selected_rune ? std::to_string(*selected_rune) : "null") << R"(,"map":)";
+            << (selected_rune ? std::to_string(*selected_rune) : "null")
+            << R"(,"heldItemCount":)"
+            << (grabbed_item_count ? std::to_string(*grabbed_item_count) : "null")
+            << R"(,"map":)";
         if (player_map) {
             AppendPlayerMapJson(out, *player_map);
         } else {
             out << "null";
         }
-        out << '}';
+        out << R"(,"debug":{"actionState":)" << action_state
+            << R"(,"actionAttempts":)" << action_attempts
+            << R"(,"actionRequest":)" << JsonString(HexAddress(action_request))
+            << R"(,"actionCompleted":)" << JsonString(HexAddress(action_completed))
+            << R"(,"actionType":)" << action_type
+            << R"(,"actionStage":)" << action_stage;
+        AppendActionDiagnosticJson(out, action_diagnostic, std::nullopt, std::nullopt,
+                                   grabbed_item_count);
+        out << "}}";
         return out.str();
     }
 
-    const auto pouch_instance_storage = Read<u64>(memory, main_base + PouchSingletonGotOffset);
-    const auto pouch_manager = pouch_instance_storage
-                                   ? Read<u64>(memory, *pouch_instance_storage)
-                                   : std::nullopt;
     const auto pouch_items = pouch_manager && *pouch_manager
                                  ? ReadPouchItems(memory, *pouch_manager)
                                  : std::nullopt;
-    const VAddr equip_mailbox = system.GetApplicationProcessCompanionMailbox();
-    const bool equip_bridge = pouch_items && IsEquipMailboxAvailable(system, equip_mailbox);
+    std::optional<s32> diagnostic_quantity_after;
+    std::optional<bool> diagnostic_in_inventory_after;
+    if (pouch_items && action_diagnostic.target != 0) {
+        const auto diagnostic_item = std::find_if(
+            pouch_items->begin(), pouch_items->end(), [&](const auto& item) {
+                return item.address == action_diagnostic.target;
+            });
+        if (diagnostic_item != pouch_items->end()) {
+            diagnostic_quantity_after = diagnostic_item->value;
+            diagnostic_in_inventory_after = true;
+        } else {
+            diagnostic_quantity_after = 0;
+            diagnostic_in_inventory_after = false;
+        }
+    }
+    const VAddr equip_mailbox = action_mailbox;
+    const bool equip_bridge = pouch_items && action_bridge;
+    const auto eat_notifier = Read<u64>(memory, main_base + EatNotifyStorageOffset);
+    const auto eat_screen_registry =
+        Read<u64>(memory, main_base + EatScreenRegistryOffset);
+    const auto eat_screen_count = eat_screen_registry && *eat_screen_registry
+                                      ? Read<u32>(memory, *eat_screen_registry + 0x28)
+                                      : std::nullopt;
+    const auto eat_screen_array = eat_screen_registry && *eat_screen_registry
+                                      ? Read<u64>(memory, *eat_screen_registry + 0x30)
+                                      : std::nullopt;
+    const bool eat_bridge = equip_bridge && player && *player && eat_notifier && *eat_notifier &&
+                            eat_screen_registry && *eat_screen_registry && eat_screen_count &&
+                            eat_screen_array && *eat_screen_array;
     const u32 equip_state = equip_bridge
                                 ? LoadEquipMailbox<u32>(system, equip_mailbox,
                                                         EquipMailboxStateOffset, __ATOMIC_ACQUIRE)
@@ -1503,6 +1969,10 @@ std::string GetSnapshot(EmulationSession& session, bool lightweight) {
     }
     if (equip_bridge) {
         capabilities |= 1U << 6;
+        capabilities |= 1U << 11;
+    }
+    if (eat_bridge) {
+        capabilities |= 1U << 12;
     }
     // A framebuffer crop is not BOTW's pause-menu player model. Keep this capability disabled
 
@@ -1525,7 +1995,9 @@ std::string GetSnapshot(EmulationSession& session, bool lightweight) {
     std::ostringstream out;
     out << R"({"schema":1,"status":"ready","titleId":"01007EF00011E000","buildId":)"
         << JsonString(build) << R"(,"saveLoaded":)" << (save_loaded ? "true" : "false")
-        << R"(,"capabilities":)" << capabilities << R"(,"stats":{)";
+        << R"(,"capabilities":)" << capabilities << R"(,"heldItemCount":)"
+        << (grabbed_item_count ? std::to_string(*grabbed_item_count) : "null")
+        << R"(,"stats":{)";
     bool needs_comma = false;
     const auto add_number = [&](std::string_view name, auto value) {
         if (needs_comma) {
@@ -1690,31 +2162,62 @@ std::string GetSnapshot(EmulationSession& session, bool lightweight) {
         << R"(,"shrineStateCount":)" << (shrine_states ? BotwShrines.size() : 0)
         << R"(,"sensorData":)" << (valid_sheik_sensor ? "true" : "false")
         << R"(,"equipBridge":)" << (equip_bridge ? "true" : "false")
+        << R"(,"eatBridge":)" << (eat_bridge ? "true" : "false")
+        << R"(,"inventoryMenuOpen":null,"inventoryMenuState":"not-consulted")"
+        << R"(,"menuContextRequired":false,"eatScreenRegistry":)"
+        << JsonString(HexAddress(eat_screen_registry.value_or(0)))
+        << R"(,"eatScreenCount":)"
+        << (eat_screen_count ? std::to_string(*eat_screen_count) : "null")
+        << R"(,"eatScreenArray":)" << JsonString(HexAddress(eat_screen_array.value_or(0)))
         << R"(,"equipState":)" << equip_state
         << R"(,"equipAttempts":)" << equip_attempts
-        << R"(,"selectedRune":)" << (selected_rune ? std::to_string(*selected_rune) : "null")
-        << "}}";
+        << R"(,"actionRequest":)" << JsonString(HexAddress(action_request))
+        << R"(,"actionCompleted":)" << JsonString(HexAddress(action_completed))
+        << R"(,"actionType":)" << action_type
+        << R"(,"actionStage":)" << action_stage
+        << R"(,"selectedRune":)" << (selected_rune ? std::to_string(*selected_rune) : "null");
+    AppendActionDiagnosticJson(out, action_diagnostic, diagnostic_quantity_after,
+                               diagnostic_in_inventory_after, grabbed_item_count);
+    out << "}}";
     return out.str();
 }
 
 bool PerformAction(EmulationSession& session, int action, long long argument) {
 
-
     [[maybe_unused]] auto system_access = session.LockSystemAccess();
+    const auto action_name = ItemActionName(action);
+    LOG_INFO(Frontend,
+             "[BOTW-ITEM-ACTION] request action={} code={} argument={:016X} running={} "
+             "hostThreadQueueOnly=true guestGameThreadHook=true",
+             action_name, action, static_cast<u64>(argument), session.IsRunning());
     if (!session.IsRunning() ||
         (action != ActionEquipItem && action != ActionSelectRune &&
-         action != ActionFastTravel) ||
-        (action == ActionEquipItem && argument <= 0) ||
+         action != ActionFastTravel && action != ActionEatItem &&
+         action != ActionHoldItem && action != ActionUnequipItem) ||
+        ((action == ActionEquipItem || action == ActionEatItem ||
+          action == ActionHoldItem || action == ActionUnequipItem) && argument <= 0) ||
         (action == ActionFastTravel && argument < 0)) {
+        LOG_WARNING(Frontend,
+                    "[BOTW-ITEM-ACTION] rejected action={} reason=invalid-request running={} "
+                    "argument={:016X}",
+                    action_name, session.IsRunning(), static_cast<u64>(argument));
         return false;
     }
 
     auto& system = session.System();
     if (system.GetApplicationProcessProgramID() != BotwTitleId || !IsExpectedBuild(system)) {
+        LOG_WARNING(Frontend,
+                    "[BOTW-ITEM-ACTION] rejected action={} reason=wrong-title-or-build "
+                    "title={:016X}",
+                    action_name, system.GetApplicationProcessProgramID());
         return false;
     }
     const auto [main_base, main_size] = system.GetApplicationProcessMainModule();
     if (!main_base || main_size <= PouchSingletonGotOffset) {
+        LOG_WARNING(Frontend,
+                    "[BOTW-ITEM-ACTION] rejected action={} reason=invalid-main-module "
+                    "base={:016X} size={}",
+                    action_name, main_base, main_size);
         return false;
     }
 
@@ -1729,7 +2232,8 @@ bool PerformAction(EmulationSession& session, int action, long long argument) {
         const auto* process = system.ApplicationProcess();
         const u64 process_id = process ? process->GetProcessId() : 0;
         const auto states = ReadShrineStates(memory, main_base, process_id);
-        if (!states || !states->cleared[shrine_index]) {
+        if (!states ||
+            (!states->entered[shrine_index] && !states->cleared[shrine_index])) {
 
             return false;
         }
@@ -1745,7 +2249,7 @@ bool PerformAction(EmulationSession& session, int action, long long argument) {
                                                   EquipMailboxRequestOffset, __ATOMIC_ACQUIRE);
         const u32 pending_type = LoadEquipMailbox<u32>(system, equip_mailbox,
                                                        EquipMailboxTypeOffset, __ATOMIC_ACQUIRE);
-        if (state == EquipMailboxQueued || state == EquipMailboxRunning) {
+        if (IsEquipMailboxBusy(state)) {
             return pending == payload && pending_type == FastTravelMailboxTypeSentinel;
         }
         if ((state != EquipMailboxIdle && state != EquipMailboxSucceeded &&
@@ -1765,7 +2269,11 @@ bool PerformAction(EmulationSession& session, int action, long long argument) {
                                __ATOMIC_RELAXED);
         StoreEquipMailbox<u32>(system, equip_mailbox, EquipMailboxTypeOffset,
                                FastTravelMailboxTypeSentinel, __ATOMIC_RELAXED);
+        StoreEquipMailbox<u32>(system, equip_mailbox, EquipMailboxReservedOffset, 0,
+                               __ATOMIC_RELAXED);
         StoreEquipMailbox<u32>(system, equip_mailbox, EquipMailboxAttemptsOffset, 0,
+                               __ATOMIC_RELAXED);
+        StoreEquipMailbox<u32>(system, equip_mailbox, ActionStageOffset, 0,
                                __ATOMIC_RELAXED);
         StoreEquipMailbox<u64>(system, equip_mailbox, EquipMailboxRequestOffset, payload,
                                __ATOMIC_RELAXED);
@@ -1800,7 +2308,7 @@ bool PerformAction(EmulationSession& session, int action, long long argument) {
                                                   EquipMailboxRequestOffset, __ATOMIC_ACQUIRE);
         const u32 pending_type = LoadEquipMailbox<u32>(system, equip_mailbox,
                                                        EquipMailboxTypeOffset, __ATOMIC_ACQUIRE);
-        if (state == EquipMailboxQueued || state == EquipMailboxRunning) {
+        if (IsEquipMailboxBusy(state)) {
             return pending == payload && pending_type == RuneMailboxTypeSentinel;
         }
         if ((state != EquipMailboxIdle && state != EquipMailboxSucceeded &&
@@ -1813,7 +2321,11 @@ bool PerformAction(EmulationSession& session, int action, long long argument) {
                                __ATOMIC_RELAXED);
         StoreEquipMailbox<u32>(system, equip_mailbox, EquipMailboxTypeOffset,
                                RuneMailboxTypeSentinel, __ATOMIC_RELAXED);
+        StoreEquipMailbox<u32>(system, equip_mailbox, EquipMailboxReservedOffset, 0,
+                               __ATOMIC_RELAXED);
         StoreEquipMailbox<u32>(system, equip_mailbox, EquipMailboxAttemptsOffset, 0,
+                               __ATOMIC_RELAXED);
+        StoreEquipMailbox<u32>(system, equip_mailbox, ActionStageOffset, 0,
                                __ATOMIC_RELAXED);
         StoreEquipMailbox<u64>(system, equip_mailbox, EquipMailboxRequestOffset, payload,
                                __ATOMIC_RELAXED);
@@ -1831,6 +2343,11 @@ bool PerformAction(EmulationSession& session, int action, long long argument) {
                            ? ReadPouchItems(memory, *pouch_manager)
                            : std::nullopt;
     if (!items) {
+        LOG_WARNING(Frontend,
+                    "[BOTW-INVENTORY] rejected action={} reason=pouch-unavailable "
+                    "storage={:016X} manager={:016X}",
+                    action_name, pouch_instance_storage.value_or(0),
+                    pouch_manager.value_or(0));
         return false;
     }
 
@@ -1838,14 +2355,199 @@ bool PerformAction(EmulationSession& session, int action, long long argument) {
     const auto target = std::find_if(items->begin(), items->end(), [&](const auto& item) {
         return item.address == requested_address;
     });
-    if (target == items->end() ||
-        (target->type != 0 && target->type != 1 && target->type != 3 &&
-         target->type != 4 && target->type != 5 && target->type != 6)) {
+    if (target == items->end()) {
+        LOG_WARNING(Frontend,
+                    "[BOTW-INVENTORY] rejected action={} reason=item-reference-not-in-pouch "
+                    "target={:016X} itemCount={}",
+                    action_name, requested_address, items->size());
+        return false;
+    }
+    const auto equipped_in_slot = std::find_if(items->begin(), items->end(), [&](const auto& item) {
+        return item.type == target->type && item.equipped;
+    });
+    LOG_INFO(Frontend,
+             "[BOTW-INVENTORY] selected action={} actor={} target={:016X} type={} category={} "
+             "itemUse={} quantity={} equipped={} modifierFlags={:08X} modifierValue={} "
+             "cookHealth={} cookEffect={} cookLevel={} cookDuration={} "
+             "equippedSlot={} equippedActor={} equippedTarget={:016X}",
+             action_name, target->name, target->address, target->type,
+             PouchCategoryName(target->type), target->item_use, target->value, target->equipped,
+             target->modifier_flags, target->modifier_value, target->cook_health_recover,
+             target->cook_effect_id, target->cook_effect_level,
+             target->cook_effect_duration, EquipmentSlotName(target->type),
+             equipped_in_slot != items->end() ? equipped_in_slot->name : "none",
+             equipped_in_slot != items->end() ? equipped_in_slot->address : 0);
+    const bool valid_equip_type =
+        (target->type == 0 || target->type == 1 || target->type == 3 ||
+         target->type == 4 || target->type == 5 || target->type == 6);
+    const auto held_count = pouch_manager && *pouch_manager
+                                ? ReadGrabbedItemCount(memory, *pouch_manager)
+                                : std::nullopt;
+    const bool valid_hold = target->type == 7 && target->value > 0 &&
+                             held_count && *held_count < PouchGrabbedItemCapacity;
+    const bool valid_eat = (target->type == 7 || target->type == 8) && target->value > 0;
+    const bool valid_unequip = valid_equip_type && target->equipped;
+    if ((action == ActionEquipItem && !valid_equip_type) ||
+        (action == ActionEatItem && !valid_eat) ||
+        (action == ActionHoldItem && !valid_hold) ||
+        (action == ActionUnequipItem && !valid_unequip)) {
+        LOG_WARNING(Frontend,
+                    "[BOTW-ITEM-ACTION] rejected action={} reason=action-not-valid-for-item "
+                    "actor={} type={} quantity={} equipped={} held={}",
+                    action_name, target->name, target->type, target->value, target->equipped,
+                    held_count ? std::to_string(*held_count) : "unavailable");
         return false;
     }
 
+    std::optional<PouchSelection> eat_selection;
+    u64 hold_controller_address = 0;
+    u64 action_player_address = 0;
+    u64 hold_active_flag_pointer_address = 0;
+    u64 hold_controller_target_before = 0;
+    u64 hold_controller_link_first = 0;
+    u64 hold_controller_link_second = 0;
+    u32 hold_controller_state_before = ActionDiagnosticUnavailable;
+    u32 hold_controller_action_before = ActionDiagnosticUnavailable;
+    u32 hold_controller_active_before = ActionDiagnosticUnavailable;
+    if (action == ActionHoldItem) {
+        const auto controller_storage =
+            Read<u64>(memory, main_base + HoldControllerGotOffset);
+        const auto controller = controller_storage && *controller_storage
+                                    ? Read<u64>(memory, *controller_storage)
+                                    : std::nullopt;
+        if (!controller || !*controller) {
+            LOG_WARNING(Frontend,
+                        "[BOTW Companion] Rejected guest hold: native hold controller is null");
+            return false;
+        }
+        const auto active_flag_pointer = Read<u64>(memory, *controller + 0x40);
+        const auto active_flag = active_flag_pointer && *active_flag_pointer
+                                     ? Read<u8>(memory, *active_flag_pointer)
+                                     : std::nullopt;
+        const auto controller_state = Read<s32>(memory, *controller + 0xA0);
+        const auto controller_action = Read<s32>(memory, *controller + 0x30);
+        const auto controller_target = Read<u64>(memory, *controller + 0xA8);
+        const auto controller_link_first =
+            Read<u64>(memory, *controller + HoldControllerPlayerLinkOffset);
+        const auto controller_link_second =
+            Read<u64>(memory, *controller + HoldControllerPlayerLinkOffset + sizeof(u64));
+        const auto player_info = Read<u64>(memory, main_base + PlayerInfoStorageOffset);
+        const auto player_actor = player_info && *player_info
+                                      ? Read<u64>(memory, *player_info + PlayerInfoActorOffset)
+                                      : std::nullopt;
+        if (!active_flag_pointer || !*active_flag_pointer || !active_flag ||
+            !controller_state || !controller_action || !controller_target ||
+            !controller_link_first || !controller_link_second) {
+            LOG_WARNING(Frontend,
+                        "[BOTW-HOLD] rejected reason=controller-fields-unreadable "
+                        "controller={:016X} flagPointer={:016X} flagReadable={} "
+                        "stateReadable={} actionReadable={} targetReadable={} "
+                        "linkFirstReadable={} linkSecondReadable={} playerInfo={:016X} "
+                        "player={:016X}",
+                        *controller, active_flag_pointer.value_or(0), active_flag.has_value(),
+                        controller_state.has_value(), controller_action.has_value(),
+                        controller_target.has_value(), controller_link_first.has_value(),
+                        controller_link_second.has_value(), player_info.value_or(0),
+                        player_actor.value_or(0));
+            return false;
+        }
+        if (*controller_state == 12) {
+            LOG_WARNING(Frontend,
+                        "[BOTW-HOLD] rejected reason=native-controller-state-blocked "
+                        "controller={:016X} state={} action={} active={} target={:016X}",
+                        *controller, *controller_state, *controller_action, *active_flag,
+                        *controller_target);
+            return false;
+        }
+        LOG_INFO(Frontend,
+                 "[BOTW-HOLD] validated controller={:016X} state={} action={} active={} "
+                 "targetBefore={:016X} linkFirst={:016X} linkSecond={:016X} "
+                 "playerInfo={:016X} player={:016X} heldBefore={}/{} "
+                 "nativeAction=main+00DA46A0 nativeOutputRequired=true gameThreadDispatch=guest-hook",
+                 *controller, *controller_state, *controller_action, *active_flag,
+                 *controller_target, *controller_link_first, *controller_link_second,
+                 player_info.value_or(0), player_actor.value_or(0), *held_count,
+                 PouchGrabbedItemCapacity);
+        hold_controller_address = *controller;
+        hold_active_flag_pointer_address = *active_flag_pointer;
+        hold_controller_target_before = *controller_target;
+        hold_controller_link_first = *controller_link_first;
+        hold_controller_link_second = *controller_link_second;
+        hold_controller_state_before = static_cast<u32>(*controller_state);
+        hold_controller_action_before = static_cast<u32>(*controller_action);
+        hold_controller_active_before = *active_flag;
+        action_player_address = player_actor.value_or(0);
+    }
+    if (action == ActionEatItem) {
+        eat_selection = FindPouchSelection(memory, *pouch_manager, target->address);
+        const auto notifier = Read<u64>(memory, main_base + EatNotifyStorageOffset);
+        const auto player_info = Read<u64>(memory, main_base + PlayerInfoStorageOffset);
+        const auto player_actor = player_info && *player_info
+                                      ? Read<u64>(memory, *player_info + PlayerInfoActorOffset)
+                                      : std::nullopt;
+        const auto screen_registry = Read<u64>(memory, main_base + EatScreenRegistryOffset);
+        const auto screen_count = screen_registry && *screen_registry
+                                      ? Read<u32>(memory, *screen_registry + 0x28)
+                                      : std::nullopt;
+        const auto screen_array = screen_registry && *screen_registry
+                                      ? Read<u64>(memory, *screen_registry + 0x30)
+                                      : std::nullopt;
+        const size_t screen_slot_offset = screen_count && *screen_count > 0x2F ? 0x178 : 0;
+        const auto screen_candidate = screen_array && *screen_array
+                                          ? Read<u64>(memory, *screen_array + screen_slot_offset)
+                                          : std::nullopt;
+        if (!eat_selection || eat_selection->tab >= PouchTabCount ||
+            eat_selection->slot >= PouchItemsPerTab || !notifier || !*notifier ||
+            !player_info || !*player_info || !player_actor || !*player_actor ||
+            !screen_registry || !*screen_registry || !screen_count || !screen_array ||
+            !*screen_array) {
+            LOG_WARNING(Frontend,
+                        "[BOTW-EAT] rejected reason=native-context-invalid actor={} "
+                        "target={:016X} selection={} tab={} slot={} notifier={:016X} "
+                        "playerInfo={:016X} player={:016X} screenRegistry={:016X} "
+                        "screenArray={:016X} screenCount={} inventoryMenuState=not-consulted "
+                        "inventoryMenuRequired=false",
+                        target->name, target->address, eat_selection.has_value(),
+                        eat_selection ? eat_selection->tab : std::numeric_limits<u32>::max(),
+                        eat_selection ? eat_selection->slot : std::numeric_limits<u32>::max(),
+                        notifier.value_or(0), player_info.value_or(0),
+                        player_actor.value_or(0), screen_registry.value_or(0),
+                        screen_array.value_or(0),
+                        screen_count ? std::to_string(*screen_count) : "unavailable");
+            return false;
+        }
+        action_player_address = *player_actor;
+        LOG_INFO(Frontend,
+                 "[BOTW-EAT] validated actor={} target={:016X} type={} quantityBefore={} "
+                 "tab={} slot={} tabHead={:016X} tabItemCount={} nodeOffset={} "
+                 "player={:016X} pouchManager={:016X} notifier={:016X} "
+                 "screenRegistry={:016X} screenArray={:016X} screenCount={} "
+                 "screenCandidate={:016X} inventoryMenuState=not-consulted "
+                 "menuContextRequired=false nativeGameplay=00E3EDE4 nativePouchUse=00D97B84 "
+                 "nativeAnimationEvent=00D4279C gameThreadDispatch=guest-hook",
+                 target->name, target->address, target->type, target->value,
+                 eat_selection->tab, eat_selection->slot, eat_selection->tab_head,
+                 eat_selection->tab_item_count, eat_selection->node_offset, *player_actor,
+                 *pouch_manager,
+                 *notifier, *screen_registry, *screen_array, *screen_count,
+                 screen_candidate.value_or(0));
+    }
+
+    const u64 mailbox_request = target->address;
+    const u32 mailbox_type = action == ActionEatItem
+                                 ? EatMailboxTypeSentinel
+                             : action == ActionHoldItem
+                                 ? HoldMailboxTypeSentinel
+                             : action == ActionUnequipItem
+                                 ? UnequipMailboxTypeSentinel
+                                 : static_cast<u32>(target->type);
+
     std::scoped_lock action_lock{EquipActionMutex};
     if (!IsEquipMailboxAvailable(system, equip_mailbox)) {
+        LOG_WARNING(Frontend,
+                    "[BOTW-ITEM-ACTION] rejected action={} reason=mailbox-unavailable "
+                    "mailbox={:016X} requiredSize={}",
+                    action_name, equip_mailbox, EquipMailboxSize);
         return false;
     }
 
@@ -1856,38 +2558,199 @@ bool PerformAction(EmulationSession& session, int action, long long argument) {
     const u64 completed = LoadEquipMailbox<u64>(system, equip_mailbox,
                                                  EquipMailboxCompletedOffset,
                                                  __ATOMIC_ACQUIRE);
-    if (state == EquipMailboxQueued || state == EquipMailboxRunning) {
-
-        return pending == target->address;
+    if (IsEquipMailboxBusy(state)) {
+        const u32 pending_type = LoadEquipMailbox<u32>(system, equip_mailbox,
+                                                       EquipMailboxTypeOffset,
+                                                       __ATOMIC_ACQUIRE);
+        const bool duplicate = pending == mailbox_request && pending_type == mailbox_type;
+        LOG_WARNING(Frontend,
+                    "[BOTW-ITEM-ACTION] {} action={} reason=mailbox-busy state={} "
+                    "pending={:016X} pendingType={:08X} requested={:016X} "
+                    "requestedType={:08X}",
+                    duplicate ? "coalesced" : "rejected", action_name, state, pending,
+                    pending_type, mailbox_request, mailbox_type);
+        return duplicate;
     }
 
-
-
-    if (target->equipped &&
+    if (action == ActionEquipItem && target->equipped &&
         !(state == EquipMailboxRejected && completed == target->address)) {
+        LOG_INFO(Frontend,
+                 "[BOTW-EQUIP] no-op actor={} target={:016X} type={} reason=already-equipped",
+                 target->name, target->address, target->type);
         return true;
     }
     if ((state != EquipMailboxIdle && state != EquipMailboxSucceeded &&
          state != EquipMailboxRejected) ||
         pending != 0) {
+        LOG_WARNING(Frontend,
+                    "[BOTW-ITEM-ACTION] rejected action={} reason=mailbox-terminal-invalid "
+                    "state={} pending={:016X} completed={:016X}",
+                    action_name, state, pending, completed);
         return false;
     }
-
-
-
-
-
+    if (action_player_address == 0) {
+        const auto player_info = Read<u64>(memory, main_base + PlayerInfoStorageOffset);
+        const auto player_actor = player_info && *player_info
+                                      ? Read<u64>(memory, *player_info + PlayerInfoActorOffset)
+                                      : std::nullopt;
+        action_player_address = player_actor.value_or(0);
+    }
+    u32 diagnostic_validation_flags = 0x01U | 0x02U | 0x04U | 0x80U;
+    if (eat_selection) {
+        diagnostic_validation_flags |= 0x08U;
+    }
+    if (action_player_address != 0) {
+        diagnostic_validation_flags |= 0x10U;
+    }
+    if (hold_controller_address != 0) {
+        diagnostic_validation_flags |= 0x20U;
+    }
+    if (hold_active_flag_pointer_address != 0) {
+        diagnostic_validation_flags |= 0x40U;
+    }
+    u32 diagnostic_sequence =
+        LoadEquipMailbox<u32>(system, equip_mailbox, ActionDiagnosticSequenceOffset,
+                              __ATOMIC_RELAXED) + 1;
+    if (diagnostic_sequence == 0) {
+        diagnostic_sequence = 1;
+    }
     StoreEquipMailbox<u64>(system, equip_mailbox, EquipMailboxCompletedOffset, 0,
                            __ATOMIC_RELAXED);
     StoreEquipMailbox<u32>(system, equip_mailbox, EquipMailboxTypeOffset,
-                           static_cast<u32>(target->type), __ATOMIC_RELAXED);
+                           mailbox_type, __ATOMIC_RELAXED);
+    StoreEquipMailbox<u32>(system, equip_mailbox, EquipMailboxReservedOffset,
+                           eat_selection ? eat_selection->tab : 0,
+                           __ATOMIC_RELAXED);
+    StoreEquipMailbox<u32>(system, equip_mailbox, EatMailboxSlotOffset,
+                           eat_selection ? eat_selection->slot : 0, __ATOMIC_RELAXED);
+    StoreEquipMailbox<u64>(system, equip_mailbox, HoldControllerMailboxOffset,
+                           action == ActionHoldItem ? hold_controller_address : 0,
+                           __ATOMIC_RELAXED);
+    StoreEquipMailbox<u32>(system, equip_mailbox, ActionDiagnosticSequenceOffset,
+                           diagnostic_sequence, __ATOMIC_RELAXED);
+    StoreEquipMailbox<u32>(system, equip_mailbox, ActionDiagnosticValidationFlagsOffset,
+                           diagnostic_validation_flags, __ATOMIC_RELAXED);
+    StoreEquipMailbox<s32>(system, equip_mailbox, ActionDiagnosticItemTypeOffset,
+                           target->type, __ATOMIC_RELAXED);
+    StoreEquipMailbox<s32>(system, equip_mailbox, ActionDiagnosticItemUseOffset,
+                           target->item_use, __ATOMIC_RELAXED);
+    StoreEquipMailbox<s32>(system, equip_mailbox, ActionDiagnosticQuantityBeforeOffset,
+                           target->value, __ATOMIC_RELAXED);
+    StoreEquipMailbox<u32>(system, equip_mailbox, ActionDiagnosticInInventoryBeforeOffset,
+                           1, __ATOMIC_RELAXED);
+    StoreEquipMailbox<u32>(system, equip_mailbox, ActionDiagnosticTabOffset,
+                           eat_selection ? eat_selection->tab : ActionDiagnosticUnavailable,
+                           __ATOMIC_RELAXED);
+    StoreEquipMailbox<u32>(system, equip_mailbox, ActionDiagnosticSlotOffset,
+                           eat_selection ? eat_selection->slot : ActionDiagnosticUnavailable,
+                           __ATOMIC_RELAXED);
+    StoreEquipMailbox<u32>(system, equip_mailbox, ActionDiagnosticHeldBeforeOffset,
+                           held_count ? static_cast<u32>(*held_count)
+                                      : ActionDiagnosticUnavailable,
+                           __ATOMIC_RELAXED);
+    StoreEquipMailbox<u32>(system, equip_mailbox, ActionDiagnosticNativeResultOffset,
+                           0, __ATOMIC_RELAXED);
+    StoreEquipMailbox<u64>(system, equip_mailbox, ActionDiagnosticTargetOffset,
+                           target->address, __ATOMIC_RELAXED);
+    StoreEquipMailbox<u64>(system, equip_mailbox, ActionDiagnosticPouchManagerOffset,
+                           *pouch_manager, __ATOMIC_RELAXED);
+    StoreEquipMailbox<u64>(system, equip_mailbox, ActionDiagnosticPlayerOffset,
+                           action_player_address, __ATOMIC_RELAXED);
+    StoreEquipMailbox<u64>(system, equip_mailbox, ActionDiagnosticControllerOffset,
+                           hold_controller_address, __ATOMIC_RELAXED);
+    StoreEquipMailbox<u64>(system, equip_mailbox, ActionDiagnosticActiveFlagPointerOffset,
+                           hold_active_flag_pointer_address, __ATOMIC_RELAXED);
+    StoreEquipMailbox<u32>(system, equip_mailbox, ActionDiagnosticControllerStateOffset,
+                           hold_controller_state_before, __ATOMIC_RELAXED);
+    StoreEquipMailbox<u32>(system, equip_mailbox, ActionDiagnosticControllerActionOffset,
+                           hold_controller_action_before, __ATOMIC_RELAXED);
+    StoreEquipMailbox<u64>(system, equip_mailbox, ActionDiagnosticControllerTargetOffset,
+                           hold_controller_target_before, __ATOMIC_RELAXED);
+    StoreEquipMailbox<u32>(system, equip_mailbox, ActionDiagnosticControllerActiveOffset,
+                           hold_controller_active_before, __ATOMIC_RELAXED);
+    StoreEquipMailbox<u32>(system, equip_mailbox, ActionDiagnosticNodeOffsetOffset,
+                           eat_selection ? eat_selection->node_offset
+                                         : ActionDiagnosticUnavailable,
+                           __ATOMIC_RELAXED);
+    StoreEquipMailbox<u64>(system, equip_mailbox, ActionDiagnosticTabHeadOffset,
+                           eat_selection ? eat_selection->tab_head : 0, __ATOMIC_RELAXED);
+    StoreEquipMailbox<u32>(system, equip_mailbox, ActionDiagnosticTabItemCountOffset,
+                           eat_selection ? eat_selection->tab_item_count
+                                         : ActionDiagnosticUnavailable,
+                           __ATOMIC_RELAXED);
+    StoreEquipMailbox<s32>(system, equip_mailbox, ActionDiagnosticGuestQuantityAfterOffset,
+                           -1, __ATOMIC_RELAXED);
+    StoreEquipMailbox<u32>(system, equip_mailbox,
+                           ActionDiagnosticGuestInInventoryAfterOffset,
+                           ActionDiagnosticUnavailable, __ATOMIC_RELAXED);
     StoreEquipMailbox<u32>(system, equip_mailbox, EquipMailboxAttemptsOffset, 0,
                            __ATOMIC_RELAXED);
-    StoreEquipMailbox<u64>(system, equip_mailbox, EquipMailboxRequestOffset, target->address,
+    StoreEquipMailbox<u32>(system, equip_mailbox, ActionStageOffset, 0,
+                           __ATOMIC_RELAXED);
+    StoreEquipMailbox<u64>(system, equip_mailbox, EquipMailboxRequestOffset, mailbox_request,
                            __ATOMIC_RELAXED);
     StoreEquipMailbox<u32>(system, equip_mailbox, EquipMailboxStateOffset, EquipMailboxQueued,
                            __ATOMIC_RELEASE);
-    LOG_INFO(Frontend, "[BOTW Companion] Queued guest equip for {}", target->name);
+    LOG_INFO(Frontend,
+             "[BOTW-ITEM-ACTION] diagnostic-sequence={} validationFlags={:08X} "
+             "actor={} target={:016X} manager={:016X} player={:016X} type={} itemUse={} "
+             "quantityBefore={} inInventoryBefore=true tab={} slot={} nodeOffset={} "
+             "tabHead={:016X} tabItemCount={} heldBefore={} controller={:016X} "
+             "controllerState={} controllerAction={} controllerActive={} "
+             "controllerTargetBefore={:016X} controllerLinkFirst={:016X} "
+             "controllerLinkSecond={:016X} mailbox={:016X}",
+             diagnostic_sequence, diagnostic_validation_flags, target->name, target->address,
+             *pouch_manager, action_player_address, target->type, target->item_use,
+             target->value,
+             eat_selection ? std::to_string(eat_selection->tab) : "unavailable",
+             eat_selection ? std::to_string(eat_selection->slot) : "unavailable",
+             eat_selection ? std::to_string(eat_selection->node_offset) : "unavailable",
+             eat_selection ? eat_selection->tab_head : 0,
+             eat_selection ? std::to_string(eat_selection->tab_item_count) : "unavailable",
+             held_count ? std::to_string(*held_count) : "unavailable",
+             hold_controller_address,
+             hold_controller_state_before == ActionDiagnosticUnavailable
+                 ? "unavailable"
+                 : std::to_string(static_cast<s32>(hold_controller_state_before)),
+             hold_controller_action_before == ActionDiagnosticUnavailable
+                 ? "unavailable"
+                 : std::to_string(static_cast<s32>(hold_controller_action_before)),
+             hold_controller_active_before == ActionDiagnosticUnavailable
+                 ? "unavailable"
+                 : std::to_string(hold_controller_active_before),
+             hold_controller_target_before, hold_controller_link_first,
+             hold_controller_link_second, equip_mailbox);
+    if (action == ActionEatItem) {
+        LOG_INFO(Frontend,
+                 "[BOTW-EAT] queued actor={} target={:016X} type={} quantityBefore={} "
+                 "tab={} slot={} state={} nativeGameplay=00E3EDE4 nativePouchUse=00D97B84 "
+                 "nativeAnimationEvent=00D4279C",
+                 target->name, target->address, target->type, target->value,
+                 eat_selection->tab, eat_selection->slot, EquipMailboxQueued);
+        LOG_INFO(Frontend,
+                 "[BOTW-ANIMATION] queued action=Eat actor={} nativeEvent=main+00D4279C "
+                 "dispatchAfterNativeConsume=true",
+                 target->name);
+    } else if (action == ActionHoldItem) {
+        LOG_INFO(Frontend,
+                 "[BOTW-ITEM-ACTION] queued action=Hold actor={} target={:016X} "
+                 "controller={:016X} quantityBefore={} heldBefore={}/{} native=00DA46A0",
+                 target->name, target->address, hold_controller_address, target->value,
+                 *held_count, PouchGrabbedItemCapacity);
+    } else if (action == ActionUnequipItem) {
+        LOG_INFO(Frontend,
+                 "[BOTW-EQUIP] queued action=Unequip actor={} target={:016X} type={} "
+                 "slot={} equippedBefore=true nativeUnequip=00D9A590 "
+                 "nativeDefaultEquipment=00D940C4 nativePlayerSwitch=00CBE4D0",
+                 target->name, target->address, target->type,
+                 EquipmentSlotName(target->type));
+    } else {
+        LOG_INFO(Frontend,
+                 "[BOTW-EQUIP] queued action=Equip actor={} target={:016X} type={} slot={} "
+                 "equippedBefore={} nativeQuickEquip=00D9A4E0 nativeAutoEquip=00D93168",
+                 target->name, target->address, target->type,
+                 EquipmentSlotName(target->type), target->equipped);
+    }
     return true;
 }
 
